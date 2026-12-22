@@ -10,6 +10,7 @@ import { Footer } from './components/Footer';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { TermsOfUse } from './components/TermsOfUse';
 import { ContactInfo } from './components/ContactInfo';
+import { AdsterraBanner, AdsterraNativeBanner } from './components/AdsterraAd';
 
 const App: React.FC = () => {
   // State for inputs
@@ -51,16 +52,6 @@ const App: React.FC = () => {
       setPeriodicity(Periodicity.WEEKLY);
     }
   }, [dailySalary]);
-
-  // Initialize AdSense
-  useEffect(() => {
-    try {
-      const adsbygoogle = (window as any).adsbygoogle || [];
-      adsbygoogle.push({});
-    } catch (e) {
-      console.error('AdSense error:', e);
-    }
-  }, []);
 
   useEffect(() => {
     if (showPrivacy && privacyRef.current) {
@@ -782,13 +773,19 @@ const App: React.FC = () => {
             )}
             
             {/* Ad Unit */}
-            <div className="flex justify-center my-8">
-              <ins className="adsbygoogle"
-                   style={{ display: 'block' }}
-                   data-ad-client="ca-pub-8650238416383621"
-                   data-ad-slot="4125717924"
-                   data-ad-format="auto"
-                   data-full-width-responsive="true"></ins>
+            <div className="my-8">
+              <AdsterraBanner
+                adKey="2a27ed484f7971063ef0733255226657"
+                width={728}
+                height={90}
+                className="hidden md:flex"
+              />
+              <AdsterraBanner
+                adKey="f7cef9e5397794027f949ff453b3ec31"
+                width={300}
+                height={250}
+                className="flex md:hidden"
+              />
             </div>
 
             {/* Stats */}
@@ -845,6 +842,8 @@ const App: React.FC = () => {
             </div>
         </div>
         
+        <AdsterraNativeBanner />
+
         <EducationalContent />
         
         <FaqSection />
