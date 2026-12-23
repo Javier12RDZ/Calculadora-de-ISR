@@ -11,8 +11,12 @@ import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { TermsOfUse } from './components/TermsOfUse';
 import { ContactInfo } from './components/ContactInfo';
 import { AdsterraBanner, AdsterraNativeBanner } from './components/AdsterraAd';
+import { USCalculator } from './components/USCalculator';
 
 const App: React.FC = () => {
+  // Country tab state
+  const [country, setCountry] = useState<'MX' | 'US'>('MX');
+
   // State for inputs
   const [periodicity, setPeriodicity] = useState<Periodicity>(Periodicity.WEEKLY);
   const [grossSalary, setGrossSalary] = useState<number>(0);
@@ -192,14 +196,45 @@ const App: React.FC = () => {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
         
-        <div className="text-center mb-8">
-            <h1 className="text-4xl font-extrabold text-slate-800 mb-2">Calculadora de Sueldo Neto México 2026</h1>
+        <div className="text-center mb-6">
+            <h1 className="text-4xl font-extrabold text-slate-800 mb-2">Calculadora de Sueldo Neto 2026</h1>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
-              Estima tu salario neto mensual, quincenal o semanal después de impuestos (ISR) y deducciones de ley (IMSS). 
+              Estima tu salario neto mensual, quincenal o semanal después de impuestos y deducciones de ley. 
               Nuestra herramienta te ayuda a entender tu nómina y planificar tus finanzas personales.
             </p>
         </div>
 
+        {/* Country Tabs */}
+        <div className="flex justify-center mb-8">
+          <div className="inline-flex rounded-xl bg-slate-200/80 p-1.5 shadow-inner">
+            <button
+              type="button"
+              onClick={() => setCountry('MX')}
+              className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                country === 'MX'
+                  ? 'bg-white text-blue-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              🇲🇽 México
+            </button>
+            <button
+              type="button"
+              onClick={() => setCountry('US')}
+              className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                country === 'US'
+                  ? 'bg-white text-blue-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              🇺🇸 USA
+            </button>
+          </div>
+        </div>
+
+        {country === 'US' ? (
+          <USCalculator />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Left Column: Inputs */}
@@ -821,6 +856,7 @@ const App: React.FC = () => {
 
           </div>
         </div>
+        )}
         
         {/* Educational Content and FAQ - New Section */}
         <div className="mt-12 bg-white rounded-xl shadow-sm border border-slate-200 p-8">

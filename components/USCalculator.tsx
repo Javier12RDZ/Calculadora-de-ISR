@@ -1,0 +1,272 @@
+import React, { useState, useMemo } from 'react';
+import { DollarSign, MapPin, Wallet, Percent, ShieldCheck } from 'lucide-react';
+import { CurrencyInput } from './CurrencyInput';
+import { DonutChart } from './DonutChart';
+import { AdsterraBanner } from './AdsterraAd';
+import {
+  US_STATES,
+  USPeriodicity,
+  USFilingStatus,
+  calculateUSTaxes,
+} from '../services/usTaxService';
+
+const formatUSD = (val: number) =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(val);
+
+export const USCalculator: React.FC = () => {
+  const [stateCode, setStateCode] = useState<string>('TX');
+  const [periodicity, setPeriodicity] = useState<USPeriodicity>(USPeriodicity.BIWEEKLY);
+  const [grossSalary, setGrossSalary] = useState<number>(0);
+  const [filingStatus, setFilingStatus] = useState<USFilingStatus>('single');
+  const [k401Percent, setK401Percent] = useState<number>(0);
+
+  const result = useMemo(
+    () =>
+      calculateUSTaxes({
+        grossSalary,
+        periodicity,
+        stateCode,
+        filingStatus,
+        k401Percent,
+      }),
+    [grossSalary, periodicity, stateCode, filingStatus, k401Percent]
+  );
+
+  const selectedState = US_STATES.find((s) => s.code === stateCode);
+
+  const chartData = useMemo(() => {
+    const fica = result.socialSecurity + result.medicare;
+    const data = [
+      { name: 'Salario Neto', value: result.netPay, color: '#22c55e' },
+      { name: 'Federal Tax', value: result.federalTax, color: '#ef4444' },
+      { name: 'State Tax', value: result.stateTax, color: '#f97316' },
+      { name: 'FICA (SS + Medicare)', value: fica, color: '#3b82f6' },
+    ];
+    if (result.k401 > 0) {
+      data.push({ name: '401(k)', value: result.k401, color: '#8b5cf6' });
+    }
+    return data.filter((d) => d.value > 0);
+  }, [result]);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      {/* Left Column: Inputs */}
+      <div className="lg:col-span-5 space-y-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <h2 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <DollarSign className="w-5 h-5 text-blue-600" />
+            Ingresos y Estado (USA)
+          </h2>
+
+          <div className="space-y-5">
+            {/* State Dropdown */}
+            <div className="flex flex-col space-y-1">
+              <label htmlFor="us-state-select" className="text-sm font-medium text-slate-600 flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-blue-600" />
+                Estado (State)
+              </label>
+              <select
+                id="us-state-select"
+                value={stateCode}
+                onChange={(e) => setStateCode(e.target.value)}
+                className="block w-full rounded-md border-slate-300 py-2.5 px-3 text-slate-900 bg-white ring-1 ring-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none sm:text-sm transition-all"
+              >
+                {US_STATES.map((st) => (
+                  <option key={st.code} value={st.code}>
+                    {st.name} ({st.code}) {st.rate === 0 ? '— 0% State Tax' : `— ~${(st.rate * 100).toFixed(2)}%`}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Periodicity Selector */}
+            <div className="flex flex-col space-y-1">
+              <label className="text-sm font-medium text-slate-600">Frecuencia de Pago (Pay Frequency)</label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {Object.values(USPeriodicity).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setPeriodicity(p)}
+                    className={`py-2 px-3 text-xs sm:text-sm font-medium rounded-md transition-all ${
+                      periodicity === p
+                        ? 'bg-blue-600 text-white shadow-md'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Gross Salary */}
+            <CurrencyInput
+              label={`Salario Bruto (${periodicity}) — USD`}
+              value={grossSalary}
+              onChange={setGrossSalary}
+              placeholder="Ej. 3000"
+            />
+
+            {/* Filing Status */}
+            <div className="flex flex-col space-y-1">
+              <label className="text-sm font-medium text-slate-600">Estado Civil (Filing Status)</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFilingStatus('single')}
+                  className={`py-2 px-3 text-sm font-medium rounded-md transition-all ${
+                    filingStatus === 'single'
+                      ? 'bg-blue-600 text-white shadow-md'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Single (Soltero)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilingStatus('married')}
+                  className={`py-2 px-3 text-sm font-medium rounded-md transition-all ${
+                    filingStatus === 'married'
+                      ? 'bg-blue-600 text-white shadow-md'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Married (Casado)
+                </button>
+              </div>
+            </div>
+
+            {/* 401(k) Pre-tax */}
+            <div className="flex flex-col space-y-1">
+              <label className="text-sm font-medium text-slate-600 flex items-center gap-1.5">
+                <Percent className="w-4 h-4 text-slate-500" />
+                Aportación 401(k) Pre-tax (%)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="0.5"
+                value={k401Percent === 0 ? '' : k401Percent}
+                onChange={(e) => setK401Percent(parseFloat(e.target.value) || 0)}
+                placeholder="0"
+                className="block w-full rounded-md border-slate-300 px-3 py-2 text-slate-900 ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:outline-none sm:text-sm transition-all"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Column: Dashboard */}
+      <div className="lg:col-span-7 space-y-6">
+        {/* Hero Net Pay Card */}
+        <div className="bg-gradient-to-br from-blue-700 to-indigo-800 rounded-2xl shadow-lg p-6 text-white">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p className="text-blue-100 text-sm font-medium uppercase tracking-wider">
+                Salario Neto Estimado ({periodicity})
+              </p>
+              <p className="text-4xl sm:text-5xl font-extrabold mt-1">
+                {formatUSD(result.netPay)}
+              </p>
+              <p className="text-blue-200 text-xs mt-2">
+                {selectedState ? `${selectedState.name} (${selectedState.code})` : stateCode} · Tasa efectiva de impuestos: {result.effectiveTaxRate.toFixed(1)}%
+              </p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 min-w-[180px]">
+              <p className="text-xs text-blue-100 uppercase font-medium">Total Deducciones</p>
+              <p className="text-2xl font-bold text-red-200 mt-1">
+                -{formatUSD(result.totalDeductions)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Chart + Breakdown */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center justify-center">
+            <h3 className="text-sm font-semibold text-slate-700 mb-2 self-start">Distribución del Salario</h3>
+            <DonutChart data={chartData} />
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-blue-600" />
+              Desglose de Deducciones ({periodicity})
+            </h3>
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-600">Salario Bruto (Gross Pay)</span>
+                <span className="font-semibold text-slate-800">{formatUSD(result.grossPay)}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-600">Federal Income Tax (IRS)</span>
+                <span className="font-medium text-red-600">-{formatUSD(result.federalTax)}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-600">State Income Tax ({stateCode})</span>
+                <span className="font-medium text-orange-600">-{formatUSD(result.stateTax)}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-600">Social Security (6.2%)</span>
+                <span className="font-medium text-blue-600">-{formatUSD(result.socialSecurity)}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-600">Medicare (1.45%)</span>
+                <span className="font-medium text-blue-600">-{formatUSD(result.medicare)}</span>
+              </div>
+              {result.k401 > 0 && (
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-600">401(k) Pre-tax</span>
+                  <span className="font-medium text-purple-600">-{formatUSD(result.k401)}</span>
+                </div>
+              )}
+              <div className="flex justify-between pt-2 font-bold text-base">
+                <span className="text-slate-800">Net Pay</span>
+                <span className="text-green-600">{formatUSD(result.netPay)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Ad Unit */}
+        <div className="my-6">
+          <AdsterraBanner
+            adKey="2a27ed484f7971063ef0733255226657"
+            width={728}
+            height={90}
+            className="hidden md:flex"
+          />
+          <AdsterraBanner
+            adKey="f7cef9e5397794027f949ff453b3ec31"
+            width={300}
+            height={250}
+            className="flex md:hidden"
+          />
+        </div>
+
+        {/* Annual Summary */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-start gap-4">
+            <div className="p-2 bg-green-100 rounded-lg">
+              <Wallet className="w-6 h-6 text-green-600" />
+            </div>
+            <div>
+              <p className="text-xs text-slate-500 font-medium uppercase">Ingreso Neto Anual (Estimado)</p>
+              <p className="text-lg font-bold text-slate-800">{formatUSD(result.annualNet)}</p>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Bruto anual: {formatUSD(result.annualGross)}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
