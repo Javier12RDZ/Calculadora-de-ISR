@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { DollarSign, MapPin, Wallet, Percent, ShieldCheck } from 'lucide-react';
 import { CurrencyInput } from './CurrencyInput';
-import { DonutChart } from './DonutChart';
 import { AdsterraBanner } from './AdsterraAd';
 import {
   US_STATES,
@@ -38,20 +37,6 @@ export const USCalculator: React.FC = () => {
   );
 
   const selectedState = US_STATES.find((s) => s.code === stateCode);
-
-  const chartData = useMemo(() => {
-    const fica = result.socialSecurity + result.medicare;
-    const data = [
-      { name: 'Net Pay', value: result.netPay, color: '#22c55e' },
-      { name: 'Federal Tax', value: result.federalTax, color: '#ef4444' },
-      { name: 'State Tax', value: result.stateTax, color: '#f97316' },
-      { name: 'FICA (SS + Medicare)', value: fica, color: '#3b82f6' },
-    ];
-    if (result.k401 > 0) {
-      data.push({ name: '401(k)', value: result.k401, color: '#8b5cf6' });
-    }
-    return data.filter((d) => d.value > 0);
-  }, [result]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -188,12 +173,11 @@ export const USCalculator: React.FC = () => {
           </div>
         </div>
 
-        {/* Chart + Breakdown */}
+        {/* Summary Table + Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-700 mb-2 self-start">Paycheck Breakdown</h3>
-            <DonutChart data={chartData} />
-            <div className="w-full mt-4 pt-4 border-t border-slate-100">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h3 className="text-sm font-semibold text-slate-700 mb-4">Gross & Net Pay by Period</h3>
+            <div className="w-full">
               <div className="grid grid-cols-3 text-[11px] font-semibold text-slate-400 uppercase pb-1.5 border-b border-slate-100">
                 <span>Period</span>
                 <span className="text-right">Gross</span>
@@ -208,7 +192,7 @@ export const USCalculator: React.FC = () => {
                   { label: 'Monthly', div: 12 },
                   { label: 'Annual', div: 1 },
                 ].map((row) => (
-                  <div key={row.label} className="grid grid-cols-3 py-1.5">
+                  <div key={row.label} className="grid grid-cols-3 py-2">
                     <span className="text-slate-600 font-medium">{row.label}</span>
                     <span className="text-right text-slate-700">{formatUSD(result.annualGross / row.div)}</span>
                     <span className="text-right font-semibold text-green-600">{formatUSD(result.annualNet / row.div)}</span>
