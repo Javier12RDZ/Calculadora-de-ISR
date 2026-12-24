@@ -12,6 +12,7 @@ import { TermsOfUse } from './components/TermsOfUse';
 import { ContactInfo } from './components/ContactInfo';
 import { AdsterraBanner, AdsterraNativeBanner } from './components/AdsterraAd';
 import { USCalculator } from './components/USCalculator';
+import { USEducationalContent } from './components/USEducationalContent';
 
 const App: React.FC = () => {
   // Country tab state
@@ -858,31 +859,40 @@ const App: React.FC = () => {
         </div>
         )}
         
-        {/* Educational Content and FAQ - New Section */}
-        <div className="mt-12 bg-white rounded-xl shadow-sm border border-slate-200 p-8">
-            <h2 className="text-2xl font-bold text-slate-800 mb-4">Sobre esta herramienta</h2>
-            <div className="prose prose-slate max-w-none">
-              <p>
-                La Calculadora de Sueldo Neto (NominaMX) es una herramienta diseñada para proporcionar a los trabajadores en México una estimación clara y precisa de su salario neto. 
-                Sabemos que entender una nómina puede ser complicado debido a los diversos impuestos y deducciones. Nuestro objetivo es simplificar este proceso.
-              </p>
-              <h3 className="font-semibold text-slate-700">¿Cómo funciona?</h3>
-              <p>
-                Utilizamos las tablas de Impuesto Sobre la Renta (ISR) y las cuotas del Instituto Mexicano del Seguro Social (IMSS) vigentes para el año 2026. 
-                Al ingresar tu salario bruto y la frecuencia con la que recibes tu pago, la calculadora desglosa las deducciones y te muestra el monto final que deberías recibir.
-              </p>
-              <ul>
-                <li><strong>ISR:</strong> Es el impuesto que se aplica directamente a tus ingresos.</li>
-                <li><strong>IMSS:</strong> Son las aportaciones para tu seguridad social, que cubren enfermedad, maternidad, invalidez, retiro, etc.</li>
-              </ul>
+        {/* Educational Content and FAQ */}
+        {country === 'MX' ? (
+          <>
+            <div className="mt-12 bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+                <h2 className="text-2xl font-bold text-slate-800 mb-4">Sobre esta herramienta</h2>
+                <div className="prose prose-slate max-w-none">
+                  <p>
+                    La Calculadora de Sueldo Neto (NominaMX) es una herramienta diseñada para proporcionar a los trabajadores en México una estimación clara y precisa de su salario neto. 
+                    Sabemos que entender una nómina puede ser complicado debido a los diversos impuestos y deducciones. Nuestro objetivo es simplificar este proceso.
+                  </p>
+                  <h3 className="font-semibold text-slate-700">¿Cómo funciona?</h3>
+                  <p>
+                    Utilizamos las tablas de Impuesto Sobre la Renta (ISR) y las cuotas del Instituto Mexicano del Seguro Social (IMSS) vigentes para el año 2026. 
+                    Al ingresar tu salario bruto y la frecuencia con la que recibes tu pago, la calculadora desglosa las deducciones y te muestra el monto final que deberías recibir.
+                  </p>
+                  <ul>
+                    <li><strong>ISR:</strong> Es el impuesto que se aplica directamente a tus ingresos.</li>
+                    <li><strong>IMSS:</strong> Son las aportaciones para tu seguridad social, que cubren enfermedad, maternidad, invalidez, retiro, etc.</li>
+                  </ul>
+                </div>
             </div>
-        </div>
-        
-        <AdsterraNativeBanner />
+            
+            <AdsterraNativeBanner />
 
-        <EducationalContent />
-        
-        <FaqSection />
+            <EducationalContent />
+            
+            <FaqSection />
+          </>
+        ) : (
+          <>
+            <AdsterraNativeBanner />
+            <USEducationalContent />
+          </>
+        )}
         
         {showPrivacy && (
           <div ref={privacyRef}>
