@@ -1,6 +1,34 @@
 import React from 'react';
 
-export const PrivacyPolicy: React.FC = () => {
+export const PrivacyPolicy: React.FC<{ country?: 'MX' | 'US' }> = ({ country = 'MX' }) => {
+  if (country === 'US') {
+    return (
+      <div className="bg-slate-100 p-8 rounded-xl border border-slate-200 text-sm text-slate-600 mt-12">
+        <h2 className="text-xl font-bold text-slate-800 mb-4">Privacy Policy</h2>
+        <div className="space-y-4">
+          <p>
+            <strong>Last updated:</strong> {new Date().toLocaleDateString('en-US')}
+          </p>
+          <p>
+            At <strong>NominaMX / US Paycheck Calculator</strong>, we respect your privacy and are committed to protecting your personal information. This Privacy Policy explains how we handle data when you visit our website.
+          </p>
+          <h3 className="font-semibold text-slate-800">1. Information We Collect</h3>
+          <p>
+            We do not collect personally identifiable information (such as your name, address, or Social Security Number) through our calculator. All salary and tax calculations are performed locally in your browser and are not stored on our servers.
+          </p>
+          <h3 className="font-semibold text-slate-800">2. Cookies and Advertising</h3>
+          <p>
+            We use cookies and similar technologies to improve your experience and analyze traffic (such as Google Analytics), as well as third-party advertising networks (such as Adsterra) to display ads.
+          </p>
+          <h3 className="font-semibold text-slate-800">3. Changes to This Policy</h3>
+          <p>
+            We may update our Privacy Policy from time to time. Any changes will be posted on this page.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-slate-100 p-8 rounded-xl border border-slate-200 text-sm text-slate-600 mt-8">
       <h2 className="text-xl font-bold text-slate-800 mb-4">Política de Privacidad</h2>

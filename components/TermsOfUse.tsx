@@ -1,6 +1,30 @@
 import React from 'react';
 
-export const TermsOfUse: React.FC = () => {
+export const TermsOfUse: React.FC<{ country?: 'MX' | 'US' }> = ({ country = 'MX' }) => {
+  if (country === 'US') {
+    return (
+      <div className="bg-slate-100 p-8 rounded-xl border border-slate-200 text-sm text-slate-600 mt-8">
+        <h2 className="text-xl font-bold text-slate-800 mb-4">Terms of Use</h2>
+        <div className="space-y-4">
+          <p>
+            <strong>Last updated:</strong> {new Date().toLocaleDateString('en-US')}
+          </p>
+          <p>
+            By accessing and using this <strong>US Paycheck Calculator</strong>, you agree to these Terms of Use. If you do not agree, please discontinue use of the site.
+          </p>
+          <h3 className="font-semibold text-slate-800">1. Informational Purpose Only</h3>
+          <p>
+            The calculations provided by this tool (Federal Income Tax, State Income Tax, FICA, and 401(k) estimates) are for <strong>informational and illustrative purposes only</strong>. They do not constitute official tax, legal, or accounting advice.
+          </p>
+          <h3 className="font-semibold text-slate-800">2. Limitation of Liability</h3>
+          <p>
+            While we strive to keep 2026 IRS brackets and state tax rates up to date, we are not responsible for any differences between these estimates and your actual paycheck or IRS tax return. Always consult a certified public accountant (CPA) or tax professional for official filings.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-slate-100 p-8 rounded-xl border border-slate-200 text-sm text-slate-600 mt-8">
       <h2 className="text-xl font-bold text-slate-800 mb-4">Términos de Uso</h2>

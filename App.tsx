@@ -190,7 +190,7 @@ const App: React.FC = () => {
             <h1 className="text-xl font-bold text-slate-800">NominaMX</h1>
           </div>
           <span className="text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1 rounded-full">
-            Tablas ISR 2026
+            {country === 'US' ? '2026 IRS & FICA' : 'Tablas ISR 2026'}
           </span>
         </div>
       </header>
@@ -198,10 +198,13 @@ const App: React.FC = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
         
         <div className="text-center mb-6">
-            <h1 className="text-4xl font-extrabold text-slate-800 mb-2">Calculadora de Sueldo Neto 2026</h1>
+            <h1 className="text-4xl font-extrabold text-slate-800 mb-2">
+              {country === 'US' ? 'US Paycheck Calculator 2026' : 'Calculadora de Sueldo Neto 2026'}
+            </h1>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
-              Estima tu salario neto mensual, quincenal o semanal después de impuestos y deducciones de ley. 
-              Nuestra herramienta te ayuda a entender tu nómina y planificar tus finanzas personales.
+              {country === 'US'
+                ? 'Estimate your weekly, bi-weekly, or monthly take-home pay after Federal Income Tax, State Tax, and FICA withholdings.'
+                : 'Estima tu salario neto mensual, quincenal o semanal después de impuestos y deducciones de ley. Nuestra herramienta te ayuda a entender tu nómina y planificar tus finanzas personales.'}
             </p>
         </div>
 
@@ -896,25 +899,26 @@ const App: React.FC = () => {
         
         {showPrivacy && (
           <div ref={privacyRef}>
-            <PrivacyPolicy />
+            <PrivacyPolicy country={country} />
           </div>
         )}
 
         {showTerms && (
           <div ref={termsRef}>
-            <TermsOfUse />
+            <TermsOfUse country={country} />
           </div>
         )}
 
         {showContact && (
           <div ref={contactRef}>
-            <ContactInfo />
+            <ContactInfo country={country} />
           </div>
         )}
 
       </main>
       
       <Footer 
+        country={country}
         onShowPrivacy={() => {
           setShowPrivacy(!showPrivacy);
           setShowTerms(false);
