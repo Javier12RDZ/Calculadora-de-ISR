@@ -42,7 +42,7 @@ export const USCalculator: React.FC = () => {
   const chartData = useMemo(() => {
     const fica = result.socialSecurity + result.medicare;
     const data = [
-      { name: 'Salario Neto', value: result.netPay, color: '#22c55e' },
+      { name: 'Net Pay', value: result.netPay, color: '#22c55e' },
       { name: 'Federal Tax', value: result.federalTax, color: '#ef4444' },
       { name: 'State Tax', value: result.stateTax, color: '#f97316' },
       { name: 'FICA (SS + Medicare)', value: fica, color: '#3b82f6' },
@@ -60,7 +60,7 @@ export const USCalculator: React.FC = () => {
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-blue-600" />
-            Ingresos y Estado (USA)
+            Income & State (USA)
           </h2>
 
           <div className="space-y-5">
@@ -68,7 +68,7 @@ export const USCalculator: React.FC = () => {
             <div className="flex flex-col space-y-1">
               <label htmlFor="us-state-select" className="text-sm font-medium text-slate-600 flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-blue-600" />
-                Estado (State)
+                State
               </label>
               <select
                 id="us-state-select"
@@ -86,7 +86,7 @@ export const USCalculator: React.FC = () => {
 
             {/* Periodicity Selector */}
             <div className="flex flex-col space-y-1">
-              <label className="text-sm font-medium text-slate-600">Frecuencia de Pago (Pay Frequency)</label>
+              <label className="text-sm font-medium text-slate-600">Pay Frequency</label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {Object.values(USPeriodicity).map((p) => (
                   <button
@@ -107,15 +107,15 @@ export const USCalculator: React.FC = () => {
 
             {/* Gross Salary */}
             <CurrencyInput
-              label={`Salario Bruto (${periodicity}) — USD`}
+              label={`Gross Pay (${periodicity}) — USD`}
               value={grossSalary}
               onChange={setGrossSalary}
-              placeholder="Ej. 3000"
+              placeholder="e.g. 3000"
             />
 
             {/* Filing Status */}
             <div className="flex flex-col space-y-1">
-              <label className="text-sm font-medium text-slate-600">Estado Civil (Filing Status)</label>
+              <label className="text-sm font-medium text-slate-600">Filing Status</label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -126,7 +126,7 @@ export const USCalculator: React.FC = () => {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  Single (Soltero)
+                  Single
                 </button>
                 <button
                   type="button"
@@ -137,7 +137,7 @@ export const USCalculator: React.FC = () => {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  Married (Casado)
+                  Married Filing Jointly
                 </button>
               </div>
             </div>
@@ -146,7 +146,7 @@ export const USCalculator: React.FC = () => {
             <div className="flex flex-col space-y-1">
               <label className="text-sm font-medium text-slate-600 flex items-center gap-1.5">
                 <Percent className="w-4 h-4 text-slate-500" />
-                Aportación 401(k) Pre-tax (%)
+                401(k) Pre-tax Contribution (%)
               </label>
               <input
                 type="number"
@@ -170,17 +170,17 @@ export const USCalculator: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="text-blue-100 text-sm font-medium uppercase tracking-wider">
-                Salario Neto Estimado ({periodicity})
+                Estimated Net Pay ({periodicity})
               </p>
               <p className="text-4xl sm:text-5xl font-extrabold mt-1">
                 {formatUSD(result.netPay)}
               </p>
               <p className="text-blue-200 text-xs mt-2">
-                {selectedState ? `${selectedState.name} (${selectedState.code})` : stateCode} · Tasa efectiva de impuestos: {result.effectiveTaxRate.toFixed(1)}%
+                {selectedState ? `${selectedState.name} (${selectedState.code})` : stateCode} · Effective tax rate: {result.effectiveTaxRate.toFixed(1)}%
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 min-w-[180px]">
-              <p className="text-xs text-blue-100 uppercase font-medium">Total Deducciones</p>
+              <p className="text-xs text-blue-100 uppercase font-medium">Total Deductions</p>
               <p className="text-2xl font-bold text-red-200 mt-1">
                 -{formatUSD(result.totalDeductions)}
               </p>
@@ -191,18 +191,18 @@ export const USCalculator: React.FC = () => {
         {/* Chart + Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center justify-center">
-            <h3 className="text-sm font-semibold text-slate-700 mb-2 self-start">Distribución del Salario</h3>
+            <h3 className="text-sm font-semibold text-slate-700 mb-2 self-start">Paycheck Breakdown</h3>
             <DonutChart data={chartData} />
           </div>
 
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
             <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-blue-600" />
-              Desglose de Deducciones ({periodicity})
+              Tax & Deduction Breakdown ({periodicity})
             </h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-600">Salario Bruto (Gross Pay)</span>
+                <span className="text-slate-600">Gross Pay</span>
                 <span className="font-semibold text-slate-800">{formatUSD(result.grossPay)}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
@@ -258,10 +258,10 @@ export const USCalculator: React.FC = () => {
               <Wallet className="w-6 h-6 text-green-600" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 font-medium uppercase">Ingreso Neto Anual (Estimado)</p>
+              <p className="text-xs text-slate-500 font-medium uppercase">Estimated Annual Net Pay</p>
               <p className="text-lg font-bold text-slate-800">{formatUSD(result.annualNet)}</p>
               <p className="text-[11px] text-slate-400 mt-1">
-                Bruto anual: {formatUSD(result.annualGross)}
+                Annual Gross: {formatUSD(result.annualGross)}
               </p>
             </div>
           </div>

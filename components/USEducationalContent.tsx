@@ -8,24 +8,24 @@ export const USEducationalContent: React.FC = () => {
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
         <h2 className="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
           <BookOpen className="w-6 h-6 text-blue-600" />
-          Sobre esta herramienta (USA)
+          About This Paycheck Calculator (USA)
         </h2>
         <div className="prose prose-slate max-w-none text-slate-600 space-y-3">
           <p>
-            Esta calculadora estima tu <strong>salario neto (Take-Home Pay)</strong> en Estados Unidos después de aplicar las retenciones federales del IRS, impuestos estatales según el estado seleccionado y las contribuciones obligatorias de FICA para el año fiscal 2026.
+            This calculator estimates your <strong>net pay (Take-Home Pay)</strong> in the United States after federal IRS withholdings, state income taxes based on your selected state, and mandatory FICA contributions for the 2026 tax year.
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>Federal Income Tax (IRS):</strong> Impuesto progresivo calculado con los tramos federales vigentes y la deducción estándar (<em>Standard Deduction</em>) según tu estado civil (<em>Single</em> o <em>Married Filing Jointly</em>).
+              <strong>Federal Income Tax (IRS):</strong> Progressive tax calculated using current federal brackets and the <em>Standard Deduction</em> based on your filing status (<em>Single</em> or <em>Married Filing Jointly</em>).
             </li>
             <li>
-              <strong>State Income Tax:</strong> Varía según el estado. Estados como Texas, Florida, Washington, Nevada o Wyoming no cobran impuesto estatal sobre el ingreso (0%), mientras que otros aplican tasas fijas o progresivas.
+              <strong>State Income Tax:</strong> Varies by state. States such as Texas, Florida, Washington, Nevada, and Wyoming do not levy a state income tax (0%), while others apply flat or progressive rates.
             </li>
             <li>
-              <strong>FICA (Social Security y Medicare):</strong> Incluye el <strong>6.2%</strong> de Social Security (hasta el tope salarial anual) y el <strong>1.45%</strong> de Medicare (más 0.9% adicional para ingresos altos).
+              <strong>FICA (Social Security & Medicare):</strong> Includes <strong>6.2%</strong> for Social Security (up to the annual wage base limit) and <strong>1.45%</strong> for Medicare (plus an additional 0.9% for high earners).
             </li>
             <li>
-              <strong>401(k) Pre-tax:</strong> Si aportas a un plan de retiro 401(k) tradicional, ese porcentaje se descuenta antes de calcular el impuesto federal y estatal, reduciendo tu base gravable.
+              <strong>401(k) Pre-tax:</strong> Traditional 401(k) contributions are deducted before calculating federal and state income taxes, lowering your taxable income.
             </li>
           </ul>
         </div>
@@ -35,32 +35,32 @@ export const USEducationalContent: React.FC = () => {
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
         <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
           <HelpCircle className="w-6 h-6 text-blue-600" />
-          Preguntas Frecuentes (USA)
+          Frequently Asked Questions (USA)
         </h2>
         <div className="space-y-6 text-sm text-slate-600">
           <div>
             <h3 className="font-semibold text-slate-800 text-base mb-1">
-              ¿Cuál es la diferencia entre Gross Pay y Net Pay?
+              What is the difference between Gross Pay and Net Pay?
             </h3>
             <p>
-              El <strong>Gross Pay</strong> es tu salario bruto pactado antes de impuestos. El <strong>Net Pay</strong> (o <em>Take-Home Pay</em>) es el dinero real que llega a tu cuenta bancaria después de descontar Federal Tax, State Tax, Social Security, Medicare y deducciones como el 401(k).
+              <strong>Gross Pay</strong> is your total agreed salary before any taxes or deductions. <strong>Net Pay</strong> (or <em>Take-Home Pay</em>) is the actual amount deposited into your bank account after Federal Tax, State Tax, Social Security, Medicare, and pre-tax deductions like a 401(k).
             </p>
           </div>
           <div>
             <h3 className="font-semibold text-slate-800 text-base mb-1">
-              ¿Por qué algunos estados muestran 0% de State Tax?
+              Why do some states show 0% State Tax?
             </h3>
             <p>
-              Estados como Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington y Wyoming no cobran impuesto estatal sobre salarios (<em>State Income Tax</em>), por lo que en esos estados solo se retiene el impuesto federal y FICA.
+              States including Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington, and Wyoming do not charge a state personal income tax on wages, so only Federal Income Tax and FICA are withheld.
             </p>
           </div>
           <div>
             <h3 className="font-semibold text-slate-800 text-base mb-1 flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-blue-600" />
-              ¿Aplica para empleados W-2 o contratistas 1099?
+              Is this for W-2 employees or 1099 contractors?
             </h3>
             <p>
-              Esta estimación está pensada principalmente para empleados con formulario <strong>W-2</strong> (donde el empleador cubre la mitad de FICA). Si trabajas como contratista independiente (<strong>1099</strong>), debes considerar el <em>Self-Employment Tax</em> completo (15.3%).
+              This estimate is designed primarily for <strong>W-2</strong> employees (where your employer covers half of FICA). If you work as an independent contractor (<strong>1099</strong>), you must account for the full <em>Self-Employment Tax</em> (15.3%).
             </p>
           </div>
         </div>
