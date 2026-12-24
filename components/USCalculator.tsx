@@ -190,9 +190,32 @@ export const USCalculator: React.FC = () => {
 
         {/* Chart + Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center justify-center">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-700 mb-2 self-start">Paycheck Breakdown</h3>
             <DonutChart data={chartData} />
+            <div className="w-full mt-4 pt-4 border-t border-slate-100">
+              <div className="grid grid-cols-3 text-[11px] font-semibold text-slate-400 uppercase pb-1.5 border-b border-slate-100">
+                <span>Period</span>
+                <span className="text-right">Gross</span>
+                <span className="text-right">Net</span>
+              </div>
+              <div className="divide-y divide-slate-50 text-xs">
+                {[
+                  { label: 'Hourly', div: 2080 },
+                  { label: 'Daily', div: 260 },
+                  { label: 'Weekly', div: 52 },
+                  { label: 'Bi-weekly', div: 26 },
+                  { label: 'Monthly', div: 12 },
+                  { label: 'Annual', div: 1 },
+                ].map((row) => (
+                  <div key={row.label} className="grid grid-cols-3 py-1.5">
+                    <span className="text-slate-600 font-medium">{row.label}</span>
+                    <span className="text-right text-slate-700">{formatUSD(result.annualGross / row.div)}</span>
+                    <span className="text-right font-semibold text-green-600">{formatUSD(result.annualNet / row.div)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
