@@ -22,6 +22,16 @@ const US_STORAGE_KEY = 'nominamx_us_state';
 export const USCalculator: React.FC = () => {
   const saved = useMemo(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('c') === 'US') {
+        return {
+          stateCode: params.get('st') || 'TX',
+          periodicity: (params.get('p') as USPeriodicity) || USPeriodicity.BIWEEKLY,
+          grossSalary: parseFloat(params.get('g') || '0') || 0,
+          filingStatus: (params.get('fs') as USFilingStatus) || 'single',
+          k401Percent: parseFloat(params.get('k') || '0') || 0,
+        };
+      }
       const raw = localStorage.getItem(US_STORAGE_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {

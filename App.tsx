@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Calculator, DollarSign, HelpCircle, Info, MinusCircle, Clock, Wallet, Gift, ArrowRight, Sun, Percent, Calendar, Sunrise, Plus, Trash2, Scale } from 'lucide-react';
+import { Calculator, DollarSign, HelpCircle, Info, MinusCircle, Clock, Wallet, Gift, ArrowRight, Sun, Percent, Calendar, Sunrise, Plus, Trash2, Scale, QrCode } from 'lucide-react';
 import { CurrencyInput } from './components/CurrencyInput';
 import { DonutChart } from './components/DonutChart';
 import { calculateTaxes, calculateAguinaldo, calculatePrimaVacacional, getPeriodFactor, getDaysInPeriod } from './services/calculatorService';
@@ -13,20 +13,25 @@ import { ContactInfo } from './components/ContactInfo';
 import { AdsterraBanner, AdsterraNativeBanner } from './components/AdsterraAd';
 import { USCalculator } from './components/USCalculator';
 import { USEducationalContent } from './components/USEducationalContent';
+import { QRShareModal } from './components/QRShareModal';
 
 const MX_STORAGE_KEY = 'nominamx_mx_state';
 const COUNTRY_STORAGE_KEY = 'nominamx_country';
 
 const App: React.FC = () => {
-  // Country tab state (persisted)
+  // Country tab state (persisted + URL param)
   const [country, setCountry] = useState<'MX' | 'US'>(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const urlCountry = params.get('c');
+      if (urlCountry === 'US' || urlCountry === 'MX') return urlCountry;
       const saved = localStorage.getItem(COUNTRY_STORAGE_KEY);
       return saved === 'US' ? 'US' : 'MX';
     } catch {
       return 'MX';
     }
   });
+  const [showQR, setShowQR] = useState(false);
 
   useEffect(() => {
     try {
@@ -36,6 +41,17 @@ const App: React.FC = () => {
 
   const savedMx = useMemo(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('c') === 'MX') {
+        return {
+          periodicity: (params.get('p') as Periodicity) || Periodicity.WEEKLY,
+          grossSalary: parseFloat(params.get('g') || '0') || 0,
+          dailySalary: parseFloat(params.get('d') || '0') || 0,
+          overtimeHours: parseFloat(params.get('ot') || '0') || 0,
+          holidaysWorked: parseFloat(params.get('h') || '0') || 0,
+          sundaysWorked: parseFloat(params.get('s') || '0') || 0,
+        };
+      }
       const raw = localStorage.getItem(MX_STORAGE_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
@@ -242,8 +258,8 @@ const App: React.FC = () => {
             </p>
         </div>
 
-        {/* Country Tabs */}
-        <div className="flex justify-center mb-8">
+        {/* Country Tabs & QR Share */}
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
           <div className="inline-flex rounded-xl bg-slate-200/80 p-1.5 shadow-inner">
             <button
               type="button"
@@ -268,6 +284,15 @@ const App: React.FC = () => {
               🇺🇸 USA
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowQR(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all"
+            title={country === 'US' ? 'Share via QR Code' : 'Compartir por Código QR'}
+          >
+            <QrCode className="w-4 h-4 text-blue-600" />
+            {country === 'US' ? 'Share QR' : 'Compartir QR'}
+          </button>
         </div>
 
         {country === 'US' ? (
@@ -966,6 +991,35 @@ const App: React.FC = () => {
           setShowTerms(false);
         }}
       />
+      {showQR && (
+        <QRShareModal
+          country={country}
+          url={(() => {
+            const base = `${window.location.origin}${window.location.pathname}`;
+            const params = new URLSearchParams();
+            params.set('c', country);
+            if (country === 'US') {
+              try {
+                const us = JSON.parse(localStorage.getItem('nominamx_us_state') || '{}');
+                if (us.stateCode) params.set('st', us.stateCode);
+                if (us.periodicity) params.set('p', us.periodicity);
+                if (us.grossSalary) params.set('g', String(us.grossSalary));
+                if (us.filingStatus) params.set('fs', us.filingStatus);
+                if (us.k401Percent) params.set('k', String(us.k401Percent));
+              } catch {}
+            } else {
+              params.set('p', periodicity);
+              if (grossSalary) params.set('g', String(grossSalary));
+              if (dailySalary) params.set('d', String(dailySalary));
+              if (overtimeHours) params.set('ot', String(overtimeHours));
+              if (holidaysWorked) params.set('h', String(holidaysWorked));
+              if (sundaysWorked) params.set('s', String(sundaysWorked));
+            }
+            return `${base}?${params.toString()}`;
+          })()}
+          onClose={() => setShowQR(false)}
+        />
+      )}
     </div>
   );
 };
