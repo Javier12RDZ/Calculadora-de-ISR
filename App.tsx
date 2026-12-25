@@ -14,17 +14,51 @@ import { AdsterraBanner, AdsterraNativeBanner } from './components/AdsterraAd';
 import { USCalculator } from './components/USCalculator';
 import { USEducationalContent } from './components/USEducationalContent';
 
+const MX_STORAGE_KEY = 'nominamx_mx_state';
+const COUNTRY_STORAGE_KEY = 'nominamx_country';
+
 const App: React.FC = () => {
-  // Country tab state
-  const [country, setCountry] = useState<'MX' | 'US'>('MX');
+  // Country tab state (persisted)
+  const [country, setCountry] = useState<'MX' | 'US'>(() => {
+    try {
+      const saved = localStorage.getItem(COUNTRY_STORAGE_KEY);
+      return saved === 'US' ? 'US' : 'MX';
+    } catch {
+      return 'MX';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COUNTRY_STORAGE_KEY, country);
+    } catch {}
+  }, [country]);
+
+  const savedMx = useMemo(() => {
+    try {
+      const raw = localStorage.getItem(MX_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }, []);
 
   // State for inputs
-  const [periodicity, setPeriodicity] = useState<Periodicity>(Periodicity.WEEKLY);
-  const [grossSalary, setGrossSalary] = useState<number>(0);
-  const [dailySalary, setDailySalary] = useState<number>(0);
-  const [overtimeHours, setOvertimeHours] = useState<number>(0);
-  const [holidaysWorked, setHolidaysWorked] = useState<number>(0);
-  const [sundaysWorked, setSundaysWorked] = useState<number>(0);
+  const [periodicity, setPeriodicity] = useState<Periodicity>(savedMx?.periodicity ?? Periodicity.WEEKLY);
+  const [grossSalary, setGrossSalary] = useState<number>(savedMx?.grossSalary ?? 0);
+  const [dailySalary, setDailySalary] = useState<number>(savedMx?.dailySalary ?? 0);
+  const [overtimeHours, setOvertimeHours] = useState<number>(savedMx?.overtimeHours ?? 0);
+  const [holidaysWorked, setHolidaysWorked] = useState<number>(savedMx?.holidaysWorked ?? 0);
+  const [sundaysWorked, setSundaysWorked] = useState<number>(savedMx?.sundaysWorked ?? 0);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        MX_STORAGE_KEY,
+        JSON.stringify({ periodicity, grossSalary, dailySalary, overtimeHours, holidaysWorked, sundaysWorked })
+      );
+    } catch {}
+  }, [periodicity, grossSalary, dailySalary, overtimeHours, holidaysWorked, sundaysWorked]);
   
   // Aguinaldo State
   const [aguinaldoDays, setAguinaldoDays] = useState(15);
@@ -862,6 +896,8 @@ const App: React.FC = () => {
         </div>
         )}
         
+        <AdsterraNativeBanner />
+
         {/* Educational Content and FAQ */}
         {country === 'MX' ? (
           <>
@@ -883,18 +919,13 @@ const App: React.FC = () => {
                   </ul>
                 </div>
             </div>
-            
-            <AdsterraNativeBanner />
 
             <EducationalContent />
             
             <FaqSection />
           </>
         ) : (
-          <>
-            <AdsterraNativeBanner />
-            <USEducationalContent />
-          </>
+          <USEducationalContent />
         )}
         
         {showPrivacy && (

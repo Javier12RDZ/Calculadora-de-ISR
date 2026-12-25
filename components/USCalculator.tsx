@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { DollarSign, MapPin, Wallet, Percent, ShieldCheck } from 'lucide-react';
 import { CurrencyInput } from './CurrencyInput';
 import { AdsterraBanner } from './AdsterraAd';
@@ -17,12 +17,34 @@ const formatUSD = (val: number) =>
     maximumFractionDigits: 2,
   }).format(val);
 
+const US_STORAGE_KEY = 'nominamx_us_state';
+
 export const USCalculator: React.FC = () => {
-  const [stateCode, setStateCode] = useState<string>('TX');
-  const [periodicity, setPeriodicity] = useState<USPeriodicity>(USPeriodicity.BIWEEKLY);
-  const [grossSalary, setGrossSalary] = useState<number>(0);
-  const [filingStatus, setFilingStatus] = useState<USFilingStatus>('single');
-  const [k401Percent, setK401Percent] = useState<number>(0);
+  const saved = useMemo(() => {
+    try {
+      const raw = localStorage.getItem(US_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const [stateCode, setStateCode] = useState<string>(saved?.stateCode ?? 'TX');
+  const [periodicity, setPeriodicity] = useState<USPeriodicity>(saved?.periodicity ?? USPeriodicity.BIWEEKLY);
+  const [grossSalary, setGrossSalary] = useState<number>(saved?.grossSalary ?? 0);
+  const [filingStatus, setFilingStatus] = useState<USFilingStatus>(saved?.filingStatus ?? 'single');
+  const [k401Percent, setK401Percent] = useState<number>(saved?.k401Percent ?? 0);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        US_STORAGE_KEY,
+        JSON.stringify({ stateCode, periodicity, grossSalary, filingStatus, k401Percent })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [stateCode, periodicity, grossSalary, filingStatus, k401Percent]);
 
   const result = useMemo(
     () =>
