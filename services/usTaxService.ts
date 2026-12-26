@@ -69,6 +69,15 @@ export const US_STATES: USStateTax[] = [
   { code: 'WY', name: 'Wyoming', rate: 0 },
 ];
 
+export function getStateSlug(name: string): string {
+  return name.toLowerCase().trim().replace(/\s+/g, '-');
+}
+
+export function getStateBySlug(slug: string): USStateTax | undefined {
+  const normalized = slug.toLowerCase().replace(/\/+$/, '');
+  return US_STATES.find((s) => getStateSlug(s.name) === normalized);
+}
+
 export function getUSPeriodsPerYear(periodicity: USPeriodicity): number {
   switch (periodicity) {
     case USPeriodicity.WEEKLY:

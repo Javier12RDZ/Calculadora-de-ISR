@@ -6,7 +6,7 @@
   "homepage": "https://Javier12RDZ.github.io/Calculadora-de-ISR",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-state-pages.mjs",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"

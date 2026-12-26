@@ -1,5 +1,27 @@
 import React from 'react';
-import { BookOpen, HelpCircle, ShieldCheck } from 'lucide-react';
+import { BookOpen, HelpCircle, ShieldCheck, MapPin } from 'lucide-react';
+import { US_STATES, getStateSlug } from '../services/usTaxService';
+
+const StateLinksGrid: React.FC<{ isES: boolean }> = ({ isES }) => (
+  <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+    <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+      <MapPin className="w-5 h-5 text-blue-600" />
+      {isES ? 'Calculadora de Salario Neto por Estado (USA)' : 'Paycheck Calculator by State (USA)'}
+    </h2>
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs sm:text-sm">
+      {US_STATES.map((st) => (
+        <a
+          key={st.code}
+          href={`/usa/${getStateSlug(st.name)}/`}
+          className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition-colors flex items-center justify-between"
+        >
+          <span className="truncate">{st.name}</span>
+          <span className="text-[11px] text-slate-400 ml-1">{st.rate === 0 ? '0%' : `${(st.rate * 100).toFixed(1)}%`}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+);
 
 export const USEducationalContent: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) => {
   if (lang === 'es') {
@@ -64,6 +86,8 @@ export const USEducationalContent: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 
             </div>
           </div>
         </div>
+
+        <StateLinksGrid isES={true} />
       </div>
     );
   }
@@ -131,6 +155,8 @@ export const USEducationalContent: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 
           </div>
         </div>
       </div>
+
+      <StateLinksGrid isES={false} />
     </div>
   );
 };

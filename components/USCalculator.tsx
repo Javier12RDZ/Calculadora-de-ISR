@@ -7,6 +7,8 @@ import {
   USPeriodicity,
   USFilingStatus,
   calculateUSTaxes,
+  getStateSlug,
+  getStateBySlug,
 } from '../services/usTaxService';
 
 const formatUSD = (val: number) =>
@@ -23,10 +25,12 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
   const isES = lang === 'es';
   const saved = useMemo(() => {
     try {
+      const pathMatch = window.location.pathname.toLowerCase().match(/^\/usa\/([^/]+)\/?$/);
+      const urlState = pathMatch ? getStateBySlug(pathMatch[1]) : undefined;
       const params = new URLSearchParams(window.location.search);
       if (params.get('c') === 'US') {
         return {
-          stateCode: params.get('st') || 'TX',
+          stateCode: params.get('st') || urlState?.code || 'TX',
           periodicity: (params.get('p') as USPeriodicity) || USPeriodicity.BIWEEKLY,
           grossSalary: parseFloat(params.get('g') || '0') || 0,
           filingStatus: (params.get('fs') as USFilingStatus) || 'single',
@@ -34,7 +38,11 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
         };
       }
       const raw = localStorage.getItem(US_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (urlState) {
+        return { ...(parsed || {}), stateCode: urlState.code };
+      }
+      return parsed;
     } catch {
       return null;
     }
@@ -71,6 +79,21 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
 
   const selectedState = US_STATES.find((s) => s.code === stateCode);
 
+  const handleStateChange = (newCode: string) => {
+    setStateCode(newCode);
+    const st = US_STATES.find((s) => s.code === newCode);
+    if (st) {
+      const slug = getStateSlug(st.name);
+      const newPath = `/usa/${slug}/`;
+      if (window.location.pathname !== newPath) {
+        window.history.replaceState(null, '', `${newPath}${window.location.search}`);
+      }
+      document.title = isES
+        ? `Calculadora de Salario Neto ${st.name} 2026 | Impuestos y Taxes`
+        : `${st.name} Paycheck Calculator 2026 | Tax Rate & Take-Home Pay`;
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
       {/* Left Column: Inputs */}
@@ -91,7 +114,7 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
               <select
                 id="us-state-select"
                 value={stateCode}
-                onChange={(e) => setStateCode(e.target.value)}
+                onChange={(e) => handleStateChange(e.target.value)}
                 className="block w-full rounded-md border-slate-300 py-2.5 px-3 text-slate-900 bg-white ring-1 ring-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none sm:text-sm transition-all"
               >
                 {US_STATES.map((st) => (

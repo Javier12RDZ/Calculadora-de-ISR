@@ -9,7 +9,21 @@ export default defineConfig(({ mode }) => {
         port: 3000,
         host: '0.0.0.0',
       },
-      plugins: [react()],
+      plugins: [
+        react(),
+        {
+          name: 'usa-state-routes-dev',
+          configureServer(server) {
+            server.middlewares.use((req, _res, next) => {
+              if (req.url && /^\/usa\/[^/.?]+\/?(\?.*)?$/.test(req.url)) {
+                const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+                req.url = `/usa/index.html${query}`;
+              }
+              next();
+            });
+          },
+        },
+      ],
       define: {
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
