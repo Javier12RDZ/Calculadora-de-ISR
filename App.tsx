@@ -17,20 +17,31 @@ import { QRShareModal } from './components/QRShareModal';
 
 const MX_STORAGE_KEY = 'nominamx_mx_state';
 const COUNTRY_STORAGE_KEY = 'nominamx_country';
+const US_LANG_STORAGE_KEY = 'nominamx_us_lang';
 
 const App: React.FC = () => {
-  // Country tab state (persisted + URL param)
-  const [country, setCountry] = useState<'MX' | 'US'>(() => {
+  // Country derived from real URL path (/usa/ vs /) with ?c= fallback for QR links
+  const [country] = useState<'MX' | 'US'>(() => {
     try {
+      const path = window.location.pathname.toLowerCase();
+      if (path === '/usa' || path.startsWith('/usa/')) return 'US';
       const params = new URLSearchParams(window.location.search);
       const urlCountry = params.get('c');
-      if (urlCountry === 'US' || urlCountry === 'MX') return urlCountry;
-      const saved = localStorage.getItem(COUNTRY_STORAGE_KEY);
-      return saved === 'US' ? 'US' : 'MX';
+      if (urlCountry === 'US') return 'US';
+      return 'MX';
     } catch {
       return 'MX';
     }
   });
+  const [usLang, setUsLang] = useState<'en' | 'es'>(() => {
+    try {
+      const saved = localStorage.getItem(US_LANG_STORAGE_KEY);
+      return saved === 'es' ? 'es' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+  const isUSEnglish = country === 'US' && usLang === 'en';
   const [showQR, setShowQR] = useState(false);
 
   useEffect(() => {
@@ -38,6 +49,12 @@ const App: React.FC = () => {
       localStorage.setItem(COUNTRY_STORAGE_KEY, country);
     } catch {}
   }, [country]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(US_LANG_STORAGE_KEY, usLang);
+    } catch {}
+  }, [usLang]);
 
   const savedMx = useMemo(() => {
     try {
@@ -240,7 +257,7 @@ const App: React.FC = () => {
             <h1 className="text-xl font-bold text-slate-800">NominaMX</h1>
           </div>
           <span className="text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1 rounded-full">
-            {country === 'US' ? '2026 IRS & FICA' : 'Tablas ISR 2026'}
+            {country === 'US' ? (isUSEnglish ? '2026 IRS & FICA' : 'IRS y FICA 2026') : 'Tablas ISR 2026'}
           </span>
         </div>
       </header>
@@ -249,21 +266,24 @@ const App: React.FC = () => {
         
         <div className="text-center mb-6">
             <h1 className="text-4xl font-extrabold text-slate-800 mb-2">
-              {country === 'US' ? 'US Paycheck Calculator 2026' : 'Calculadora de Sueldo Neto 2026'}
+              {country === 'US'
+                ? (isUSEnglish ? 'US Paycheck Calculator 2026' : 'Calculadora de Salario Neto USA 2026')
+                : 'Calculadora de Sueldo Neto 2026'}
             </h1>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
               {country === 'US'
-                ? 'Estimate your weekly, bi-weekly, or monthly take-home pay after Federal Income Tax, State Tax, and FICA withholdings.'
+                ? (isUSEnglish
+                    ? 'Estimate your weekly, bi-weekly, or monthly take-home pay after Federal Income Tax, State Tax, and FICA withholdings.'
+                    : 'Estima tu salario neto semanal, bisemanal o mensual en Estados Unidos después de impuestos federales (IRS), estatales y FICA.')
                 : 'Estima tu salario neto mensual, quincenal o semanal después de impuestos y deducciones de ley. Nuestra herramienta te ayuda a entender tu nómina y planificar tus finanzas personales.'}
             </p>
         </div>
 
-        {/* Country Tabs & QR Share */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
+        {/* Country Links (real <a> tags for SEO) & QR Share */}
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
           <div className="inline-flex rounded-xl bg-slate-200/80 p-1.5 shadow-inner">
-            <button
-              type="button"
-              onClick={() => setCountry('MX')}
+            <a
+              href="/"
               className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all ${
                 country === 'MX'
                   ? 'bg-white text-blue-700 shadow-sm'
@@ -271,10 +291,9 @@ const App: React.FC = () => {
               }`}
             >
               🇲🇽 México
-            </button>
-            <button
-              type="button"
-              onClick={() => setCountry('US')}
+            </a>
+            <a
+              href="/usa/"
               className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all ${
                 country === 'US'
                   ? 'bg-white text-blue-700 shadow-sm'
@@ -282,21 +301,42 @@ const App: React.FC = () => {
               }`}
             >
               🇺🇸 USA
-            </button>
+            </a>
           </div>
           <button
             type="button"
             onClick={() => setShowQR(true)}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all"
-            title={country === 'US' ? 'Share via QR Code' : 'Compartir por Código QR'}
+            title={isUSEnglish ? 'Share via QR Code' : 'Compartir por Código QR'}
           >
             <QrCode className="w-4 h-4 text-blue-600" />
-            {country === 'US' ? 'Share QR' : 'Compartir QR'}
+            {isUSEnglish ? 'Share QR' : 'Compartir QR'}
           </button>
         </div>
 
+        {/* Language prompt banner for USA */}
+        {country === 'US' && (
+          <div className="flex justify-center mb-8">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-blue-50 border border-blue-200 text-blue-900 text-xs sm:text-sm px-4 py-2 rounded-full">
+              <span>
+                {isUSEnglish
+                  ? '¿Prefieres ver esta calculadora en español?'
+                  : 'Prefer to view this calculator in English?'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setUsLang(isUSEnglish ? 'es' : 'en')}
+                className="font-semibold text-blue-700 underline hover:text-blue-900 transition-colors"
+              >
+                {isUSEnglish ? 'Cambiar a Español' : 'Switch to English'}
+              </button>
+            </div>
+          </div>
+        )}
+        {country === 'MX' && <div className="mb-4" />}
+
         {country === 'US' ? (
-          <USCalculator />
+          <USCalculator lang={usLang} />
         ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
@@ -950,31 +990,31 @@ const App: React.FC = () => {
             <FaqSection />
           </>
         ) : (
-          <USEducationalContent />
+          <USEducationalContent lang={usLang} />
         )}
         
         {showPrivacy && (
           <div ref={privacyRef}>
-            <PrivacyPolicy country={country} />
+            <PrivacyPolicy country={isUSEnglish ? 'US' : 'MX'} />
           </div>
         )}
 
         {showTerms && (
           <div ref={termsRef}>
-            <TermsOfUse country={country} />
+            <TermsOfUse country={isUSEnglish ? 'US' : 'MX'} />
           </div>
         )}
 
         {showContact && (
           <div ref={contactRef}>
-            <ContactInfo country={country} />
+            <ContactInfo country={isUSEnglish ? 'US' : 'MX'} />
           </div>
         )}
 
       </main>
       
       <Footer 
-        country={country}
+        country={isUSEnglish ? 'US' : 'MX'}
         onShowPrivacy={() => {
           setShowPrivacy(!showPrivacy);
           setShowTerms(false);
@@ -993,9 +1033,11 @@ const App: React.FC = () => {
       />
       {showQR && (
         <QRShareModal
-          country={country}
+          country={isUSEnglish ? 'US' : 'MX'}
           url={(() => {
-            const base = `${window.location.origin}${window.location.pathname}`;
+            const base = country === 'US'
+              ? `${window.location.origin}/usa/`
+              : `${window.location.origin}/`;
             const params = new URLSearchParams();
             params.set('c', country);
             if (country === 'US') {

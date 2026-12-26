@@ -19,7 +19,8 @@ const formatUSD = (val: number) =>
 
 const US_STORAGE_KEY = 'nominamx_us_state';
 
-export const USCalculator: React.FC = () => {
+export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) => {
+  const isES = lang === 'es';
   const saved = useMemo(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -77,7 +78,7 @@ export const USCalculator: React.FC = () => {
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-blue-600" />
-            Income & State (USA)
+            {isES ? 'Ingresos y Estado (USA)' : 'Income & State (USA)'}
           </h2>
 
           <div className="space-y-5">
@@ -85,7 +86,7 @@ export const USCalculator: React.FC = () => {
             <div className="flex flex-col space-y-1">
               <label htmlFor="us-state-select" className="text-sm font-medium text-slate-600 flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-blue-600" />
-                State
+                {isES ? 'Estado (State)' : 'State'}
               </label>
               <select
                 id="us-state-select"
@@ -103,7 +104,9 @@ export const USCalculator: React.FC = () => {
 
             {/* Periodicity Selector */}
             <div className="flex flex-col space-y-1">
-              <label className="text-sm font-medium text-slate-600">Pay Frequency</label>
+              <label className="text-sm font-medium text-slate-600">
+                {isES ? 'Frecuencia de Pago (Pay Frequency)' : 'Pay Frequency'}
+              </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {Object.values(USPeriodicity).map((p) => (
                   <button
@@ -124,15 +127,17 @@ export const USCalculator: React.FC = () => {
 
             {/* Gross Salary */}
             <CurrencyInput
-              label={`Gross Pay (${periodicity}) — USD`}
+              label={isES ? `Salario Bruto (${periodicity}) — USD` : `Gross Pay (${periodicity}) — USD`}
               value={grossSalary}
               onChange={setGrossSalary}
-              placeholder="e.g. 3000"
+              placeholder={isES ? 'Ej. 3000' : 'e.g. 3000'}
             />
 
             {/* Filing Status */}
             <div className="flex flex-col space-y-1">
-              <label className="text-sm font-medium text-slate-600">Filing Status</label>
+              <label className="text-sm font-medium text-slate-600">
+                {isES ? 'Estado Civil (Filing Status)' : 'Filing Status'}
+              </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -143,7 +148,7 @@ export const USCalculator: React.FC = () => {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  Single
+                  {isES ? 'Soltero (Single)' : 'Single'}
                 </button>
                 <button
                   type="button"
@@ -154,7 +159,7 @@ export const USCalculator: React.FC = () => {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  Married Filing Jointly
+                  {isES ? 'Casado (Jointly)' : 'Married Filing Jointly'}
                 </button>
               </div>
             </div>
@@ -163,7 +168,7 @@ export const USCalculator: React.FC = () => {
             <div className="flex flex-col space-y-1">
               <label className="text-sm font-medium text-slate-600 flex items-center gap-1.5">
                 <Percent className="w-4 h-4 text-slate-500" />
-                401(k) Pre-tax Contribution (%)
+                {isES ? 'Aportación 401(k) Pre-tax (%)' : '401(k) Pre-tax Contribution (%)'}
               </label>
               <input
                 type="number"
@@ -187,17 +192,19 @@ export const USCalculator: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="text-blue-100 text-sm font-medium uppercase tracking-wider">
-                Estimated Net Pay ({periodicity})
+                {isES ? `Salario Neto Estimado (${periodicity})` : `Estimated Net Pay (${periodicity})`}
               </p>
               <p className="text-4xl sm:text-5xl font-extrabold mt-1">
                 {formatUSD(result.netPay)}
               </p>
               <p className="text-blue-200 text-xs mt-2">
-                {selectedState ? `${selectedState.name} (${selectedState.code})` : stateCode} · Effective tax rate: {result.effectiveTaxRate.toFixed(1)}%
+                {selectedState ? `${selectedState.name} (${selectedState.code})` : stateCode} · {isES ? 'Tasa efectiva de impuestos' : 'Effective tax rate'}: {result.effectiveTaxRate.toFixed(1)}%
               </p>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 min-w-[180px]">
-              <p className="text-xs text-blue-100 uppercase font-medium">Total Deductions</p>
+              <p className="text-xs text-blue-100 uppercase font-medium">
+                {isES ? 'Total Deducciones' : 'Total Deductions'}
+              </p>
               <p className="text-2xl font-bold text-red-200 mt-1">
                 -{formatUSD(result.totalDeductions)}
               </p>
@@ -208,21 +215,23 @@ export const USCalculator: React.FC = () => {
         {/* Summary Table + Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-            <h3 className="text-sm font-semibold text-slate-700 mb-4">Gross & Net Pay by Period</h3>
+            <h3 className="text-sm font-semibold text-slate-700 mb-4">
+              {isES ? 'Salario Bruto y Neto por Periodo' : 'Gross & Net Pay by Period'}
+            </h3>
             <div className="w-full">
               <div className="grid grid-cols-3 text-[11px] font-semibold text-slate-400 uppercase pb-1.5 border-b border-slate-100">
-                <span>Period</span>
-                <span className="text-right">Gross</span>
-                <span className="text-right">Net</span>
+                <span>{isES ? 'Periodo' : 'Period'}</span>
+                <span className="text-right">{isES ? 'Bruto' : 'Gross'}</span>
+                <span className="text-right">{isES ? 'Neto' : 'Net'}</span>
               </div>
               <div className="divide-y divide-slate-50 text-xs">
                 {[
-                  { label: 'Hourly', div: 2080 },
-                  { label: 'Daily', div: 260 },
-                  { label: 'Weekly', div: 52 },
-                  { label: 'Bi-weekly', div: 26 },
-                  { label: 'Monthly', div: 12 },
-                  { label: 'Annual', div: 1 },
+                  { label: isES ? 'Por Hora' : 'Hourly', div: 2080 },
+                  { label: isES ? 'Por Día' : 'Daily', div: 260 },
+                  { label: isES ? 'Semanal' : 'Weekly', div: 52 },
+                  { label: isES ? 'Bisemanal' : 'Bi-weekly', div: 26 },
+                  { label: isES ? 'Mensual' : 'Monthly', div: 12 },
+                  { label: isES ? 'Anual' : 'Annual', div: 1 },
                 ].map((row) => (
                   <div key={row.label} className="grid grid-cols-3 py-2">
                     <span className="text-slate-600 font-medium">{row.label}</span>
@@ -237,11 +246,11 @@ export const USCalculator: React.FC = () => {
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
             <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-blue-600" />
-              Tax & Deduction Breakdown ({periodicity})
+              {isES ? `Desglose de Impuestos (${periodicity})` : `Tax & Deduction Breakdown (${periodicity})`}
             </h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-600">Gross Pay</span>
+                <span className="text-slate-600">{isES ? 'Salario Bruto' : 'Gross Pay'}</span>
                 <span className="font-semibold text-slate-800">{formatUSD(result.grossPay)}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
@@ -297,10 +306,12 @@ export const USCalculator: React.FC = () => {
               <Wallet className="w-6 h-6 text-green-600" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 font-medium uppercase">Estimated Annual Net Pay</p>
+              <p className="text-xs text-slate-500 font-medium uppercase">
+                {isES ? 'Ingreso Neto Anual (Estimado)' : 'Estimated Annual Net Pay'}
+              </p>
               <p className="text-lg font-bold text-slate-800">{formatUSD(result.annualNet)}</p>
               <p className="text-[11px] text-slate-400 mt-1">
-                Annual Gross: {formatUSD(result.annualGross)}
+                {isES ? 'Bruto anual' : 'Annual Gross'}: {formatUSD(result.annualGross)}
               </p>
             </div>
           </div>
