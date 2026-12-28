@@ -7,7 +7,7 @@ export const PrivacyPolicy: React.FC<{ country?: 'MX' | 'US' }> = ({ country = '
         <h2 className="text-xl font-bold text-slate-800 mb-4">Privacy Policy</h2>
         <div className="space-y-4">
           <p>
-            <strong>Last updated:</strong> {new Date().toLocaleDateString('en-US')}
+            <strong>Last updated:</strong> January 2027
           </p>
           <p>
             At <strong>NominaMX / US Paycheck Calculator</strong>, we respect your privacy and are committed to protecting your personal information. This Privacy Policy explains how we handle data when you visit our website.
@@ -34,7 +34,7 @@ export const PrivacyPolicy: React.FC<{ country?: 'MX' | 'US' }> = ({ country = '
       <h2 className="text-xl font-bold text-slate-800 mb-4">Política de Privacidad</h2>
       <div className="space-y-4">
         <p>
-          <strong>Última actualización: Noviembre 2025</strong>
+          <strong>Última actualización: Enero 2027</strong>
         </p>
         <p>
           En <strong>NominaMX</strong>, respetamos su privacidad y estamos comprometidos a protegerla mediante el cumplimiento de esta política.

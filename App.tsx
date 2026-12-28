@@ -715,7 +715,7 @@ const App: React.FC = () => {
             <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
               <div className="bg-slate-900 p-6 text-white flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div>
-                  <p className="text-slate-400 text-sm font-medium uppercase tracking-wider mb-1">Nómina {periodicity} (Neto 2026)</p>
+                  <p className="text-slate-400 text-sm font-medium uppercase tracking-wider mb-1">Nómina {periodicity} (Neto 2027)</p>
                   <h2 className="text-4xl font-bold tracking-tight">{formatCurrency(result.netRegular)}</h2>
                   <p className="text-slate-400 text-sm mt-1">Sueldo neto después de impuestos y deducciones</p>
                 </div>
@@ -1062,7 +1062,7 @@ const App: React.FC = () => {
                   </p>
                   <h3 className="font-semibold text-slate-700">¿Cómo funciona?</h3>
                   <p>
-                    Utilizamos las tablas de Impuesto Sobre la Renta (ISR) y las cuotas del Instituto Mexicano del Seguro Social (IMSS) vigentes para el año 2026. 
+                    Utilizamos las tablas de Impuesto Sobre la Renta (ISR) y las cuotas del Instituto Mexicano del Seguro Social (IMSS) vigentes para el año 2027. 
                     Al ingresar tu salario bruto y la frecuencia con la que recibes tu pago, la calculadora desglosa las deducciones y te muestra el monto final que deberías recibir.
                   </p>
                   <ul>

@@ -18,7 +18,7 @@ export const Footer: React.FC<FooterProps> = ({ onShowPrivacy, onShowTerms, onSh
             {isUS ? 'Federal, State & FICA Paycheck Calculator for the USA.' : 'Calculadora Fiscal y de Nómina para México.'}
           </p>
           <p className="text-xs text-slate-400 mt-1">
-            © {new Date().getFullYear()} {isUS ? 'All rights reserved.' : 'Todos los derechos reservados.'}
+            © {Math.max(2027, new Date().getFullYear())} {isUS ? 'All rights reserved.' : 'Todos los derechos reservados.'}
           </p>
         </div>
         

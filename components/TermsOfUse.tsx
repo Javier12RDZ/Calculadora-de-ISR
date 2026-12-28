@@ -7,7 +7,7 @@ export const TermsOfUse: React.FC<{ country?: 'MX' | 'US' }> = ({ country = 'MX'
         <h2 className="text-xl font-bold text-slate-800 mb-4">Terms of Use</h2>
         <div className="space-y-4">
           <p>
-            <strong>Last updated:</strong> {new Date().toLocaleDateString('en-US')}
+            <strong>Last updated:</strong> January 2027
           </p>
           <p>
             By accessing and using this <strong>US Paycheck Calculator</strong>, you agree to these Terms of Use. If you do not agree, please discontinue use of the site.
@@ -18,7 +18,7 @@ export const TermsOfUse: React.FC<{ country?: 'MX' | 'US' }> = ({ country = 'MX'
           </p>
           <h3 className="font-semibold text-slate-800">2. Limitation of Liability</h3>
           <p>
-            While we strive to keep 2026 IRS brackets and state tax rates up to date, we are not responsible for any differences between these estimates and your actual paycheck or IRS tax return. Always consult a certified public accountant (CPA) or tax professional for official filings.
+            While we strive to keep 2027 IRS brackets and state tax rates up to date, we are not responsible for any differences between these estimates and your actual paycheck or IRS tax return. Always consult a certified public accountant (CPA) or tax professional for official filings.
           </p>
         </div>
       </div>
@@ -30,7 +30,7 @@ export const TermsOfUse: React.FC<{ country?: 'MX' | 'US' }> = ({ country = 'MX'
       <h2 className="text-xl font-bold text-slate-800 mb-4">Términos de Uso</h2>
       <div className="space-y-4">
         <p>
-          <strong>Última actualización: Julio 2026</strong>
+          <strong>Última actualización: Enero 2027</strong>
         </p>
         <p>
           Bienvenido a <strong>NominaMX</strong> (en adelante, "el Sitio"). Al acceder y utilizar este sitio web, usted acepta cumplir con los siguientes términos y condiciones de uso.
