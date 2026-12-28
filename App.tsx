@@ -61,6 +61,15 @@ const App: React.FC = () => {
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get('c') === 'MX') {
+        let otherDeductionsList: Deduction[] = [];
+        try {
+          const odParam = params.get('od');
+          if (odParam) {
+            const parsedOd = JSON.parse(odParam);
+            if (Array.isArray(parsedOd)) otherDeductionsList = parsedOd;
+          }
+        } catch {}
+        const imssParam = params.get('im');
         return {
           periodicity: (params.get('p') as Periodicity) || Periodicity.WEEKLY,
           grossSalary: parseFloat(params.get('g') || '0') || 0,
@@ -68,6 +77,14 @@ const App: React.FC = () => {
           overtimeHours: parseFloat(params.get('ot') || '0') || 0,
           holidaysWorked: parseFloat(params.get('h') || '0') || 0,
           sundaysWorked: parseFloat(params.get('s') || '0') || 0,
+          savingsFundPercent: parseFloat(params.get('sf') || '0') || 0,
+          employerSavingsFundMatch: params.get('sm') === '1',
+          savingsBoxAmount: parseFloat(params.get('sb') || '0') || 0,
+          imssOverride: imssParam !== null && imssParam !== '' ? parseFloat(imssParam) : undefined,
+          aguinaldoDays: parseFloat(params.get('ad') || '15') || 15,
+          vacationDays: parseFloat(params.get('vd') || '12') || 12,
+          vacationPremiumPercent: parseFloat(params.get('vp') || '25') || 25,
+          otherDeductionsList,
         };
       }
       const raw = localStorage.getItem(MX_STORAGE_KEY);
@@ -1143,6 +1160,14 @@ const App: React.FC = () => {
               if (overtimeHours) params.set('ot', String(overtimeHours));
               if (holidaysWorked) params.set('h', String(holidaysWorked));
               if (sundaysWorked) params.set('s', String(sundaysWorked));
+              if (savingsFundPercent) params.set('sf', String(savingsFundPercent));
+              if (employerSavingsFundMatch) params.set('sm', '1');
+              if (savingsBoxAmount) params.set('sb', String(savingsBoxAmount));
+              if (imssOverride !== undefined) params.set('im', String(imssOverride));
+              if (aguinaldoDays !== 15) params.set('ad', String(aguinaldoDays));
+              if (vacationDays !== 12) params.set('vd', String(vacationDays));
+              if (vacationPremiumPercent !== 25) params.set('vp', String(vacationPremiumPercent));
+              if (otherDeductionsList.length > 0) params.set('od', JSON.stringify(otherDeductionsList));
             }
             return `${base}?${params.toString()}`;
           })()}
