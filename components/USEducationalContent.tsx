@@ -34,17 +34,17 @@ export const USEducationalContent: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 
           </h2>
           <div className="prose prose-slate max-w-none text-slate-600 space-y-3">
             <p>
-              Esta calculadora estima tu <strong>salario neto (Take-Home Pay)</strong> en Estados Unidos después de las retenciones federales del IRS, el impuesto estatal según el estado seleccionado y las contribuciones obligatorias de FICA para el año fiscal 2026.
+              Esta calculadora estima tu <strong>salario neto (Take-Home Pay)</strong> en Estados Unidos después de las retenciones federales del IRS, el impuesto estatal según el estado seleccionado y las contribuciones obligatorias de FICA para el año fiscal 2027.
             </p>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>
-                <strong>Federal Income Tax (IRS):</strong> Impuesto progresivo calculado con los tramos federales oficiales 2026 y la deducción estándar (<em>Standard Deduction</em>: $16,100 soltero / $32,200 casado).
+                <strong>Federal Income Tax (IRS):</strong> Impuesto progresivo calculado con los tramos federales oficiales 2027 y la deducción estándar (<em>Standard Deduction</em>: $16,600 soltero / $33,200 casado).
               </li>
               <li>
                 <strong>State Income Tax:</strong> Varía por estado. Nueve estados como Texas, Florida, Washington, Nevada y Wyoming no cobran impuesto estatal sobre salarios (0%).
               </li>
               <li>
-                <strong>FICA (Social Security y Medicare):</strong> Incluye <strong>6.2%</strong> de Social Security (hasta $184,500 anuales en 2026) y <strong>1.45%</strong> de Medicare (más 0.9% adicional para ingresos altos).
+                <strong>FICA (Social Security y Medicare):</strong> Incluye <strong>6.2%</strong> de Social Security (hasta $192,300 anuales en 2027) y <strong>1.45%</strong> de Medicare (más 0.9% adicional para ingresos altos).
               </li>
               <li>
                 <strong>401(k) Pre-tax:</strong> Tus aportaciones tradicionales al 401(k) se descuentan antes de calcular el impuesto federal y estatal, reduciendo tu base gravable.
@@ -102,17 +102,17 @@ export const USEducationalContent: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 
         </h2>
         <div className="prose prose-slate max-w-none text-slate-600 space-y-3">
           <p>
-            This calculator estimates your <strong>net pay (Take-Home Pay)</strong> in the United States after federal IRS withholdings, state income taxes based on your selected state, and mandatory FICA contributions for the 2026 tax year.
+            This calculator estimates your <strong>net pay (Take-Home Pay)</strong> in the United States after federal IRS withholdings, state income taxes based on your selected state, and mandatory FICA contributions for the 2027 tax year.
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>Federal Income Tax (IRS):</strong> Progressive tax calculated using official 2026 federal brackets and the <em>Standard Deduction</em> ($16,100 Single / $32,200 Married Filing Jointly).
+              <strong>Federal Income Tax (IRS):</strong> Progressive tax calculated using official 2027 federal brackets and the <em>Standard Deduction</em> ($16,600 Single / $33,200 Married Filing Jointly).
             </li>
             <li>
               <strong>State Income Tax:</strong> Varies by state. States such as Texas, Florida, Washington, Nevada, and Wyoming do not levy a state income tax (0%), while others apply flat or progressive rates.
             </li>
             <li>
-              <strong>FICA (Social Security & Medicare):</strong> Includes <strong>6.2%</strong> for Social Security (up to the $184,500 wage base in 2026) and <strong>1.45%</strong> for Medicare (plus an additional 0.9% for high earners).
+              <strong>FICA (Social Security & Medicare):</strong> Includes <strong>6.2%</strong> for Social Security (up to the $192,300 wage base in 2027) and <strong>1.45%</strong> for Medicare (plus an additional 0.9% for high earners).
             </li>
             <li>
               <strong>401(k) Pre-tax:</strong> Traditional 401(k) contributions are deducted before calculating federal and state income taxes, lowering your taxable income.

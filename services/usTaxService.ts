@@ -99,22 +99,22 @@ interface TaxBracket {
 }
 
 const FEDERAL_BRACKETS_SINGLE: TaxBracket[] = [
-  { upTo: 12400, rate: 0.10 },
-  { upTo: 50400, rate: 0.12 },
-  { upTo: 105700, rate: 0.22 },
-  { upTo: 201775, rate: 0.24 },
-  { upTo: 256225, rate: 0.32 },
-  { upTo: 640600, rate: 0.35 },
+  { upTo: 12800, rate: 0.10 },
+  { upTo: 52025, rate: 0.12 },
+  { upTo: 109125, rate: 0.22 },
+  { upTo: 208325, rate: 0.24 },
+  { upTo: 264550, rate: 0.32 },
+  { upTo: 661375, rate: 0.35 },
   { upTo: Infinity, rate: 0.37 },
 ];
 
 const FEDERAL_BRACKETS_MARRIED: TaxBracket[] = [
-  { upTo: 24800, rate: 0.10 },
-  { upTo: 100800, rate: 0.12 },
-  { upTo: 211400, rate: 0.22 },
-  { upTo: 403550, rate: 0.24 },
-  { upTo: 512450, rate: 0.32 },
-  { upTo: 768700, rate: 0.35 },
+  { upTo: 25600, rate: 0.10 },
+  { upTo: 104050, rate: 0.12 },
+  { upTo: 218250, rate: 0.22 },
+  { upTo: 416650, rate: 0.24 },
+  { upTo: 529100, rate: 0.32 },
+  { upTo: 793650, rate: 0.35 },
   { upTo: Infinity, rate: 0.37 },
 ];
 
@@ -159,13 +159,13 @@ export function calculateUSTaxes(params: {
   const clamped401k = Math.min(100, Math.max(0, k401Percent)) / 100;
   const annual401k = annualGross * clamped401k;
 
-  const standardDeduction = filingStatus === 'married' ? 32200 : 16100;
+  const standardDeduction = filingStatus === 'married' ? 33200 : 16600;
   const federalTaxable = Math.max(0, annualGross - annual401k - standardDeduction);
   const brackets = filingStatus === 'married' ? FEDERAL_BRACKETS_MARRIED : FEDERAL_BRACKETS_SINGLE;
   const annualFederal = computeProgressiveTax(federalTaxable, brackets);
 
-  // FICA (Social Security 6.2% up to $184,500 in 2026; Medicare 1.45% + 0.9% over threshold)
-  const ssWageBase = 184500;
+  // FICA (Social Security 6.2% up to $192,300 in 2027; Medicare 1.45% + 0.9% over threshold)
+  const ssWageBase = 192300;
   const annualSS = Math.min(annualGross, ssWageBase) * 0.062;
   const additionalMedicareThreshold = filingStatus === 'married' ? 250000 : 200000;
   const annualMedicare =

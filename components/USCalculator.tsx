@@ -155,8 +155,8 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
         window.history.replaceState(null, '', `${newPath}${window.location.search}`);
       }
       document.title = isES
-        ? `Calculadora de Salario Neto ${st.name} 2026 | Impuestos y Taxes`
-        : `${st.name} Paycheck Calculator 2026 | Tax Rate & Take-Home Pay`;
+        ? `Calculadora de Salario Neto ${st.name} 2027 | Impuestos y Taxes`
+        : `${st.name} Paycheck Calculator 2027 | Tax Rate & Take-Home Pay`;
     }
   };
 

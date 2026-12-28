@@ -35,8 +35,8 @@ const template = fs.readFileSync(usaTemplatePath, 'utf8');
 
 for (const st of states) {
   const rateText = st.rate === 0 ? '0% state income tax' : `~${(st.rate * 100).toFixed(2)}% state income tax`;
-  const title = `${st.name} Paycheck Calculator 2026 | Tax Rate & Take-Home Pay`;
-  const description = `Calculate your 2026 ${st.name} (${st.code}) net pay. Includes Federal Income Tax (IRS brackets), ${rateText}, FICA (Social Security & Medicare), and 401(k).`;
+  const title = `${st.name} Paycheck Calculator 2027 | Tax Rate & Take-Home Pay`;
+  const description = `Calculate your 2027 ${st.name} (${st.code}) net pay. Includes Federal Income Tax (IRS brackets), ${rateText}, FICA (Social Security & Medicare), and 401(k).`;
   const canonical = `https://calculadoradesalarioneto.com/usa/${st.slug}/`;
 
   let html = template
@@ -50,16 +50,16 @@ for (const st of states) {
       `<link rel="canonical" href="${canonical}" />`
     )
     .replace(
-      /<h1[^>]*>US Paycheck Calculator 2026<\/h1>/,
-      `<h1 style="font-size: 36px; font-weight: 800; color: #1e293b; margin-bottom: 15px; line-height: 1.2;">${st.name} Paycheck Calculator 2026</h1>`
+      /<h1[^>]*>US Paycheck Calculator 2027<\/h1>/,
+      `<h1 style="font-size: 36px; font-weight: 800; color: #1e293b; margin-bottom: 15px; line-height: 1.2;">${st.name} Paycheck Calculator 2027</h1>`
     )
     .replace(
       /Estimate your weekly, bi-weekly, semi-monthly, monthly, or annual take-home pay in the United States[\s\S]*?<\/p>/,
-      `Estimate your weekly, bi-weekly, semi-monthly, monthly, or annual take-home pay in <strong>${st.name} (${st.code})</strong> for 2026 after Federal Income Tax (IRS), ${rateText}, FICA (Social Security &amp; Medicare), and pre-tax 401(k) contributions.</p>`
+      `Estimate your weekly, bi-weekly, semi-monthly, monthly, or annual take-home pay in <strong>${st.name} (${st.code})</strong> for 2027 after Federal Income Tax (IRS), ${rateText}, FICA (Social Security &amp; Medicare), and pre-tax 401(k) contributions.</p>`
     )
     .replace(
       /Calcula tu sueldo neto en Estados Unidos[\s\S]*?<\/p>/,
-      `Calcula tu sueldo neto en <strong>${st.name} (${st.code})</strong> descontando impuestos federales (IRS), impuesto estatal (${st.rate === 0 ? '0% — sin impuesto estatal' : `~${(st.rate * 100).toFixed(2)}%`}) y FICA (Social Security y Medicare) para 2026.</p>`
+      `Calcula tu sueldo neto en <strong>${st.name} (${st.code})</strong> descontando impuestos federales (IRS), impuesto estatal (${st.rate === 0 ? '0% — sin impuesto estatal' : `~${(st.rate * 100).toFixed(2)}%`}) y FICA (Social Security y Medicare) para 2027.</p>`
     );
 
   const outDir = path.join(distDir, 'usa', st.slug);

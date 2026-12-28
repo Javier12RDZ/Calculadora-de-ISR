@@ -3,7 +3,7 @@ import { Calculator, DollarSign, HelpCircle, Info, MinusCircle, Clock, Wallet, G
 import { CurrencyInput } from './components/CurrencyInput';
 import { DonutChart } from './components/DonutChart';
 import { calculateTaxes, calculateAguinaldo, calculatePrimaVacacional, getPeriodFactor, getDaysInPeriod } from './services/calculatorService';
-import { MIN_WAGE_2026_GENERAL, MIN_WAGE_2026_BORDER } from './constants';
+import { MIN_WAGE_2027_GENERAL, MIN_WAGE_2027_BORDER } from './constants';
 import { CalculationResult, Periodicity, AguinaldoResult, PrimaVacacionalResult, Deduction, ComparisonData } from './types';
 import { EducationalContent } from './components/EducationalContent';
 import { FaqSection } from './components/FaqSection';
@@ -325,7 +325,7 @@ const App: React.FC = () => {
             <h1 className="text-xl font-bold text-slate-800">NominaMX</h1>
           </div>
           <span className="text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1 rounded-full">
-            {country === 'US' ? (isUSEnglish ? '2026 IRS & FICA' : 'IRS y FICA 2026') : 'Tablas ISR 2026'}
+            {country === 'US' ? (isUSEnglish ? '2027 IRS & FICA' : 'IRS y FICA 2027') : 'Tablas ISR 2027'}
           </span>
         </div>
       </header>
@@ -335,8 +335,8 @@ const App: React.FC = () => {
         <div className="text-center mb-6">
             <h1 className="text-4xl font-extrabold text-slate-800 mb-2">
               {country === 'US'
-                ? (isUSEnglish ? 'US Paycheck Calculator 2026' : 'Calculadora de Salario Neto USA 2026')
-                : 'Calculadora de Sueldo Neto 2026'}
+                ? (isUSEnglish ? 'US Paycheck Calculator 2027' : 'Calculadora de Salario Neto USA 2027')
+                : 'Calculadora de Sueldo Neto 2027'}
             </h1>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
               {country === 'US'
@@ -483,9 +483,9 @@ const App: React.FC = () => {
                 <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-600 flex items-start gap-2">
                   <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Salario mínimo 2026 (CONASAMI):</strong> Resto del país{' '}
-                    <strong>${MIN_WAGE_2026_GENERAL.toFixed(2)}/día</strong> · Zona Libre de la Frontera Norte{' '}
-                    <strong>${MIN_WAGE_2026_BORDER.toFixed(2)}/día</strong>.
+                    <strong>Salario mínimo 2027 (CONASAMI):</strong> Resto del país{' '}
+                    <strong>${MIN_WAGE_2027_GENERAL.toFixed(2)}/día</strong> · Zona Libre de la Frontera Norte{' '}
+                    <strong>${MIN_WAGE_2027_BORDER.toFixed(2)}/día</strong>.
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

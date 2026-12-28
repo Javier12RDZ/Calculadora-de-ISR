@@ -29,7 +29,7 @@ export const ESTIMATED_IMSS_RATE = 0.027;
 export const SUBSIDIO_2026_LIMIT = 11492.66;
 export const SUBSIDIO_2026_MONTHLY = 535.65;
 
-// Salario Mínimo Oficial CONASAMI 2026 (diario en MXN)
-export const MIN_WAGE_2026_GENERAL = 315.04;
-export const MIN_WAGE_2026_BORDER = 440.87;
+// Salario Mínimo Oficial CONASAMI 2027 (diario en MXN, DOF 21 dic 2026)
+export const MIN_WAGE_2027_GENERAL = 348.12;
+export const MIN_WAGE_2027_BORDER = 462.91;
  
