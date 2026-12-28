@@ -290,15 +290,6 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
                 className="block w-full rounded-md border-slate-300 px-3 py-2 text-slate-900 ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:outline-none sm:text-sm transition-all"
               />
             </div>
-
-            <button
-              type="button"
-              onClick={addToComparison}
-              className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-sm flex items-center justify-center gap-2 transition-colors text-sm"
-            >
-              <Scale className="w-4 h-4" />
-              {isES ? 'Guardar para Comparar' : 'Save to Compare'}
-            </button>
           </div>
         </div>
       </div>
