@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { DollarSign, MapPin, Wallet, Percent, ShieldCheck, Scale } from 'lucide-react';
+import { DollarSign, MapPin, Wallet, Percent, ShieldCheck, Scale, RotateCcw } from 'lucide-react';
 import { CurrencyInput } from './CurrencyInput';
 import { AdsterraBanner } from './AdsterraAd';
 import {
@@ -131,6 +131,16 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
     setComparisons((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const resetUSFields = () => {
+    setPeriodicity(USPeriodicity.BIWEEKLY);
+    setGrossSalary(0);
+    setFilingStatus('single');
+    setK401Percent(0);
+    try {
+      localStorage.removeItem(US_STORAGE_KEY);
+    } catch {}
+  };
+
   const maxAnnualNet = comparisons.length > 0
     ? Math.max(...comparisons.map((c) => c.result.annualNet))
     : 0;
@@ -155,10 +165,21 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
       {/* Left Column: Inputs */}
       <div className="lg:col-span-5 space-y-6">
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-          <h2 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
-            <DollarSign className="w-5 h-5 text-blue-600" />
-            {isES ? 'Ingresos y Estado (USA)' : 'Income & State (USA)'}
-          </h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
+              <DollarSign className="w-5 h-5 text-blue-600" />
+              {isES ? 'Ingresos y Estado (USA)' : 'Income & State (USA)'}
+            </h2>
+            <button
+              type="button"
+              onClick={resetUSFields}
+              className="text-xs flex items-center gap-1 text-slate-500 hover:text-red-600 bg-slate-100 hover:bg-red-50 px-2.5 py-1.5 rounded-md transition-colors font-medium"
+              title={isES ? 'Restablecer campos' : 'Reset all fields'}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              {isES ? 'Restablecer' : 'Reset'}
+            </button>
+          </div>
 
           <div className="space-y-5">
             {/* State Dropdown */}

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Calculator, DollarSign, HelpCircle, Info, MinusCircle, Clock, Wallet, Gift, ArrowRight, Sun, Percent, Calendar, Sunrise, Plus, Trash2, Scale, QrCode } from 'lucide-react';
+import { Calculator, DollarSign, HelpCircle, Info, MinusCircle, Clock, Wallet, Gift, ArrowRight, Sun, Percent, Calendar, Sunrise, Plus, Trash2, Scale, QrCode, RotateCcw } from 'lucide-react';
 import { CurrencyInput } from './components/CurrencyInput';
 import { DonutChart } from './components/DonutChart';
 import { calculateTaxes, calculateAguinaldo, calculatePrimaVacacional, getPeriodFactor, getDaysInPeriod } from './services/calculatorService';
@@ -233,6 +233,28 @@ const App: React.FC = () => {
     setComparisons(comparisons.filter((_, i) => i !== index));
   };
 
+  const resetMexicoFields = () => {
+    setPeriodicity(Periodicity.WEEKLY);
+    setGrossSalary(0);
+    setDailySalary(0);
+    setOvertimeHours(0);
+    setHolidaysWorked(0);
+    setSundaysWorked(0);
+    setAguinaldoDays(15);
+    setAguinaldoResult(null);
+    setVacationDays(12);
+    setVacationPremiumPercent(25);
+    setPrimaVacacionalResult(null);
+    setImssOverride(undefined);
+    setSavingsFundPercent(0);
+    setEmployerSavingsFundMatch(false);
+    setSavingsBoxAmount(0);
+    setOtherDeductionsList([]);
+    try {
+      localStorage.removeItem(MX_STORAGE_KEY);
+    } catch {}
+  };
+
   const handleCalculateAguinaldo = () => {
     const currentDailySalary = dailySalary > 0 ? dailySalary : (grossSalary > 0 ? grossSalary / getDaysInPeriod(periodicity) : 0);
     const res = calculateAguinaldo(currentDailySalary, aguinaldoDays);
@@ -343,10 +365,21 @@ const App: React.FC = () => {
           {/* Left Column: Inputs */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-              <h2 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                <DollarSign className="w-5 h-5 text-blue-600" />
-                Ingresos y Periodo
-              </h2>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                  <DollarSign className="w-5 h-5 text-blue-600" />
+                  Ingresos y Periodo
+                </h2>
+                <button
+                  type="button"
+                  onClick={resetMexicoFields}
+                  className="text-xs flex items-center gap-1 text-slate-500 hover:text-red-600 bg-slate-100 hover:bg-red-50 px-2.5 py-1.5 rounded-md transition-colors font-medium"
+                  title="Restablecer todos los campos"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Restablecer
+                </button>
+              </div>
               
               <div className="space-y-5">
                 {/* Periodicity Selector */}
