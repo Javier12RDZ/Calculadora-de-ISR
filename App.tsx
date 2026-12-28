@@ -83,32 +83,77 @@ const App: React.FC = () => {
   const [overtimeHours, setOvertimeHours] = useState<number>(savedMx?.overtimeHours ?? 0);
   const [holidaysWorked, setHolidaysWorked] = useState<number>(savedMx?.holidaysWorked ?? 0);
   const [sundaysWorked, setSundaysWorked] = useState<number>(savedMx?.sundaysWorked ?? 0);
+  
+  // Aguinaldo State
+  const [aguinaldoDays, setAguinaldoDays] = useState<number>(savedMx?.aguinaldoDays ?? 15);
+  const [aguinaldoResult, setAguinaldoResult] = useState<AguinaldoResult | null>(null);
+
+  // Prima Vacacional State
+  const [vacationDays, setVacationDays] = useState<number>(savedMx?.vacationDays ?? 12);
+  const [vacationPremiumPercent, setVacationPremiumPercent] = useState<number>(savedMx?.vacationPremiumPercent ?? 25);
+  const [primaVacacionalResult, setPrimaVacacionalResult] = useState<PrimaVacacionalResult | null>(null);
+
+  const [imssOverride, setImssOverride] = useState<number | undefined>(savedMx?.imssOverride ?? undefined);
+  const [savingsFundPercent, setSavingsFundPercent] = useState<number>(savedMx?.savingsFundPercent ?? 0);
+  const [employerSavingsFundMatch, setEmployerSavingsFundMatch] = useState<boolean>(savedMx?.employerSavingsFundMatch ?? false);
+  const [savingsBoxAmount, setSavingsBoxAmount] = useState<number>(savedMx?.savingsBoxAmount ?? 0);
+  const [otherDeductionsList, setOtherDeductionsList] = useState<Deduction[]>(savedMx?.otherDeductionsList ?? []);
+  const [comparisons, setComparisons] = useState<ComparisonData[]>(() => {
+    try {
+      const raw = localStorage.getItem('nominamx_mx_comparisons');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(savedMx?.showAdvanced ?? false);
 
   useEffect(() => {
     try {
       localStorage.setItem(
         MX_STORAGE_KEY,
-        JSON.stringify({ periodicity, grossSalary, dailySalary, overtimeHours, holidaysWorked, sundaysWorked })
+        JSON.stringify({
+          periodicity,
+          grossSalary,
+          dailySalary,
+          overtimeHours,
+          holidaysWorked,
+          sundaysWorked,
+          aguinaldoDays,
+          vacationDays,
+          vacationPremiumPercent,
+          imssOverride,
+          savingsFundPercent,
+          employerSavingsFundMatch,
+          savingsBoxAmount,
+          otherDeductionsList,
+          showAdvanced,
+        })
       );
     } catch {}
-  }, [periodicity, grossSalary, dailySalary, overtimeHours, holidaysWorked, sundaysWorked]);
-  
-  // Aguinaldo State
-  const [aguinaldoDays, setAguinaldoDays] = useState(15);
-  const [aguinaldoResult, setAguinaldoResult] = useState<AguinaldoResult | null>(null);
+  }, [
+    periodicity,
+    grossSalary,
+    dailySalary,
+    overtimeHours,
+    holidaysWorked,
+    sundaysWorked,
+    aguinaldoDays,
+    vacationDays,
+    vacationPremiumPercent,
+    imssOverride,
+    savingsFundPercent,
+    employerSavingsFundMatch,
+    savingsBoxAmount,
+    otherDeductionsList,
+    showAdvanced,
+  ]);
 
-  // Prima Vacacional State
-  const [vacationDays, setVacationDays] = useState(12);
-  const [vacationPremiumPercent, setVacationPremiumPercent] = useState(25);
-  const [primaVacacionalResult, setPrimaVacacionalResult] = useState<PrimaVacacionalResult | null>(null);
-
-  const [imssOverride, setImssOverride] = useState<number | undefined>(undefined);
-  const [savingsFundPercent, setSavingsFundPercent] = useState<number>(0);
-  const [employerSavingsFundMatch, setEmployerSavingsFundMatch] = useState<boolean>(false);
-  const [savingsBoxAmount, setSavingsBoxAmount] = useState<number>(0);
-  const [otherDeductionsList, setOtherDeductionsList] = useState<Deduction[]>([]);
-  const [comparisons, setComparisons] = useState<ComparisonData[]>([]);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  useEffect(() => {
+    try {
+      localStorage.setItem('nominamx_mx_comparisons', JSON.stringify(comparisons));
+    } catch {}
+  }, [comparisons]);
   
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
