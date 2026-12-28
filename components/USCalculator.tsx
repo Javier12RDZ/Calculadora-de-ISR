@@ -1,9 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { DollarSign, MapPin, Wallet, Percent, ShieldCheck, Scale, RotateCcw } from 'lucide-react';
+import { DollarSign, MapPin, Wallet, Percent, ShieldCheck, Scale, RotateCcw, Info } from 'lucide-react';
 import { CurrencyInput } from './CurrencyInput';
 import { AdsterraBanner } from './AdsterraAd';
 import {
   US_STATES,
+  US_FEDERAL_MIN_WAGE,
+  US_STATE_MIN_WAGE,
   USPeriodicity,
   USFilingStatus,
   USTaxResult,
@@ -241,6 +243,28 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
               onChange={setGrossSalary}
               placeholder={isES ? 'Ej. 3000' : 'e.g. 3000'}
             />
+
+            {/* Minimum Wage Note */}
+            <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-600 flex items-start gap-2">
+              <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+              <span>
+                {isES ? (
+                  <>
+                    <strong>Salario mínimo 2027:</strong> Federal{' '}
+                    <strong>${US_FEDERAL_MIN_WAGE.toFixed(2)}/hr</strong> · {selectedState?.name || stateCode}{' '}
+                    <strong>${(US_STATE_MIN_WAGE[stateCode] ?? US_FEDERAL_MIN_WAGE).toFixed(2)}/hr</strong>{' '}
+                    <span className="text-slate-400">(ciudades pueden variar).</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>2027 Minimum Wage:</strong> Federal{' '}
+                    <strong>${US_FEDERAL_MIN_WAGE.toFixed(2)}/hr</strong> · {selectedState?.name || stateCode}{' '}
+                    <strong>${(US_STATE_MIN_WAGE[stateCode] ?? US_FEDERAL_MIN_WAGE).toFixed(2)}/hr</strong>{' '}
+                    <span className="text-slate-400">(local city rates may be higher).</span>
+                  </>
+                )}
+              </span>
+            </div>
 
             {/* Filing Status */}
             <div className="flex flex-col space-y-1">

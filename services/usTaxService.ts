@@ -69,6 +69,63 @@ export const US_STATES: USStateTax[] = [
   { code: 'WY', name: 'Wyoming', rate: 0 },
 ];
 
+export const US_FEDERAL_MIN_WAGE = 7.25;
+
+// Approximate 2027 statewide minimum hourly wage (USD/hr)
+export const US_STATE_MIN_WAGE: Record<string, number> = {
+  AL: 7.25,
+  AK: 13.00,
+  AZ: 15.65,
+  AR: 11.00,
+  CA: 17.40,
+  CO: 15.71,
+  CT: 17.48,
+  DE: 15.00,
+  DC: 18.40,
+  FL: 15.00,
+  GA: 7.25,
+  HI: 16.00,
+  ID: 7.25,
+  IL: 15.00,
+  IN: 7.25,
+  IA: 7.25,
+  KS: 7.25,
+  KY: 7.25,
+  LA: 7.25,
+  ME: 15.10,
+  MD: 15.00,
+  MA: 15.00,
+  MI: 15.00,
+  MN: 11.41,
+  MS: 7.25,
+  MO: 15.00,
+  MT: 10.85,
+  NE: 15.00,
+  NV: 12.00,
+  NH: 7.25,
+  NJ: 16.48,
+  NM: 12.00,
+  NY: 16.00,
+  NC: 7.25,
+  ND: 7.25,
+  OH: 11.00,
+  OK: 7.25,
+  OR: 15.45,
+  PA: 7.25,
+  RI: 17.00,
+  SC: 7.25,
+  SD: 11.85,
+  TN: 7.25,
+  TX: 7.25,
+  UT: 7.25,
+  VT: 14.42,
+  VA: 12.77,
+  WA: 17.73,
+  WV: 8.75,
+  WI: 7.25,
+  WY: 7.25,
+};
+
 export function getStateSlug(name: string): string {
   return name.toLowerCase().trim().replace(/\s+/g, '-');
 }
