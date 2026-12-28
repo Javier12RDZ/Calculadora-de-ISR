@@ -1,15 +1,25 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { DollarSign, MapPin, Wallet, Percent, ShieldCheck } from 'lucide-react';
+import { DollarSign, MapPin, Wallet, Percent, ShieldCheck, Scale } from 'lucide-react';
 import { CurrencyInput } from './CurrencyInput';
 import { AdsterraBanner } from './AdsterraAd';
 import {
   US_STATES,
   USPeriodicity,
   USFilingStatus,
+  USTaxResult,
   calculateUSTaxes,
   getStateSlug,
   getStateBySlug,
 } from '../services/usTaxService';
+
+interface USComparisonItem {
+  label: string;
+  stateCode: string;
+  periodicity: USPeriodicity;
+  filingStatus: USFilingStatus;
+  k401Percent: number;
+  result: USTaxResult;
+}
 
 const formatUSD = (val: number) =>
   new Intl.NumberFormat('en-US', {
@@ -20,6 +30,7 @@ const formatUSD = (val: number) =>
   }).format(val);
 
 const US_STORAGE_KEY = 'nominamx_us_state';
+const US_COMPARISONS_KEY = 'nominamx_us_comparisons';
 
 export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) => {
   const isES = lang === 'es';
@@ -53,6 +64,22 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
   const [grossSalary, setGrossSalary] = useState<number>(saved?.grossSalary ?? 0);
   const [filingStatus, setFilingStatus] = useState<USFilingStatus>(saved?.filingStatus ?? 'single');
   const [k401Percent, setK401Percent] = useState<number>(saved?.k401Percent ?? 0);
+  const [comparisons, setComparisons] = useState<USComparisonItem[]>(() => {
+    try {
+      const raw = localStorage.getItem(US_COMPARISONS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(US_COMPARISONS_KEY, JSON.stringify(comparisons));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [comparisons]);
 
   useEffect(() => {
     try {
@@ -78,6 +105,35 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
   );
 
   const selectedState = US_STATES.find((s) => s.code === stateCode);
+
+  const addToComparison = () => {
+    const label = prompt(
+      isES
+        ? 'Nombre para esta oferta (ej. Oferta A, Texas Remote):'
+        : 'Name for this offer (e.g. Offer A, Texas Remote):'
+    );
+    if (label && label.trim()) {
+      setComparisons((prev) => [
+        ...prev,
+        {
+          label: label.trim(),
+          stateCode,
+          periodicity,
+          filingStatus,
+          k401Percent,
+          result: { ...result },
+        },
+      ]);
+    }
+  };
+
+  const removeComparison = (index: number) => {
+    setComparisons((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const maxAnnualNet = comparisons.length > 0
+    ? Math.max(...comparisons.map((c) => c.result.annualNet))
+    : 0;
 
   const handleStateChange = (newCode: string) => {
     setStateCode(newCode);
@@ -127,9 +183,18 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
 
             {/* Periodicity Selector */}
             <div className="flex flex-col space-y-1">
-              <label className="text-sm font-medium text-slate-600">
-                {isES ? 'Frecuencia de Pago (Pay Frequency)' : 'Pay Frequency'}
-              </label>
+              <div className="flex justify-between items-center">
+                <label className="text-sm font-medium text-slate-600">
+                  {isES ? 'Frecuencia de Pago (Pay Frequency)' : 'Pay Frequency'}
+                </label>
+                <button
+                  type="button"
+                  onClick={addToComparison}
+                  className="text-xs flex items-center gap-1 bg-indigo-50 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-100 transition-colors"
+                >
+                  <Scale className="w-3 h-3" /> {isES ? 'Comparar' : 'Compare'}
+                </button>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {Object.values(USPeriodicity).map((p) => (
                   <button
@@ -204,6 +269,15 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
                 className="block w-full rounded-md border-slate-300 px-3 py-2 text-slate-900 ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:outline-none sm:text-sm transition-all"
               />
             </div>
+
+            <button
+              type="button"
+              onClick={addToComparison}
+              className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-sm flex items-center justify-center gap-2 transition-colors text-sm"
+            >
+              <Scale className="w-4 h-4" />
+              {isES ? 'Guardar para Comparar' : 'Save to Compare'}
+            </button>
           </div>
         </div>
       </div>
@@ -339,6 +413,133 @@ export const USCalculator: React.FC<{ lang?: 'en' | 'es' }> = ({ lang = 'en' }) 
             </div>
           </div>
         </div>
+
+        {/* Comparisons Section */}
+        {comparisons.length > 0 && (
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <Scale className="w-5 h-5 text-indigo-600" />
+                {isES ? 'Comparativa de Ofertas' : 'Offer Comparison'}
+              </h3>
+              <span className="text-xs text-slate-400 font-medium">
+                {comparisons.length} {isES ? 'guardadas' : 'saved'}
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100">
+                    <th className="text-left py-2 font-semibold text-slate-600">
+                      {isES ? 'Concepto' : 'Item'}
+                    </th>
+                    {comparisons.map((c, i) => (
+                      <th key={i} className="text-right py-2 px-3 font-bold text-indigo-700">
+                        <div className="flex flex-col items-end">
+                          <span>{c.label}</span>
+                          <span className="text-[10px] font-medium text-slate-400">
+                            {c.stateCode} · {c.periodicity} · {c.filingStatus === 'married' ? 'Married' : 'Single'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeComparison(i)}
+                            className="text-[10px] text-red-400 hover:text-red-600 font-normal mt-1"
+                          >
+                            {isES ? 'Eliminar' : 'Remove'}
+                          </button>
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  <tr>
+                    <td className="py-2 text-slate-500">{isES ? 'Salario Bruto' : 'Gross Pay'}</td>
+                    {comparisons.map((c, i) => (
+                      <td key={i} className="text-right py-2 px-3">{formatUSD(c.result.grossPay)}</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-slate-500">Federal Tax (IRS)</td>
+                    {comparisons.map((c, i) => (
+                      <td key={i} className="text-right py-2 px-3 text-red-500">-{formatUSD(c.result.federalTax)}</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-slate-500">State Tax</td>
+                    {comparisons.map((c, i) => (
+                      <td key={i} className="text-right py-2 px-3 text-orange-500">-{formatUSD(c.result.stateTax)}</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-slate-500">FICA (SS + Medicare)</td>
+                    {comparisons.map((c, i) => (
+                      <td key={i} className="text-right py-2 px-3 text-blue-500">
+                        -{formatUSD(c.result.socialSecurity + c.result.medicare)}
+                      </td>
+                    ))}
+                  </tr>
+                  {comparisons.some((c) => c.result.k401 > 0) && (
+                    <tr>
+                      <td className="py-2 text-slate-500">401(k) Pre-tax</td>
+                      {comparisons.map((c, i) => (
+                        <td key={i} className="text-right py-2 px-3 text-purple-600">
+                          {c.result.k401 > 0 ? `-${formatUSD(c.result.k401)}` : '-'}
+                        </td>
+                      ))}
+                    </tr>
+                  )}
+                  <tr className="bg-slate-50/50 font-bold">
+                    <td className="py-3 px-2 text-slate-800 border-t border-slate-100">
+                      {isES ? 'Neto por Periodo' : 'Net Pay (Period)'}
+                    </td>
+                    {comparisons.map((c, i) => (
+                      <td key={i} className="text-right py-3 px-3 text-slate-900 border-t border-slate-100">
+                        {formatUSD(c.result.netPay)}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr className="bg-indigo-50/30">
+                    <td
+                      colSpan={comparisons.length + 1}
+                      className="py-2 px-2 text-xs font-bold text-indigo-800 uppercase tracking-wider"
+                    >
+                      {isES ? 'Resumen Anual' : 'Annual Summary'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-slate-500">{isES ? 'Bruto Anual' : 'Annual Gross'}</td>
+                    {comparisons.map((c, i) => (
+                      <td key={i} className="text-right py-2 px-3">{formatUSD(c.result.annualGross)}</td>
+                    ))}
+                  </tr>
+                  <tr className="font-bold">
+                    <td className="py-2.5 px-2 text-slate-800">{isES ? 'Neto Anual' : 'Annual Net Pay'}</td>
+                    {comparisons.map((c, i) => {
+                      const isBest = comparisons.length > 1 && c.result.annualNet === maxAnnualNet;
+                      return (
+                        <td
+                          key={i}
+                          className={`text-right py-2.5 px-3 ${isBest ? 'text-green-600 bg-green-50/60 rounded' : 'text-slate-800'}`}
+                        >
+                          {formatUSD(c.result.annualNet)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-slate-500">{isES ? 'Tasa Efectiva' : 'Effective Tax Rate'}</td>
+                    {comparisons.map((c, i) => (
+                      <td key={i} className="text-right py-2 px-3 text-slate-600">
+                        {c.result.effectiveTaxRate.toFixed(1)}%
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
