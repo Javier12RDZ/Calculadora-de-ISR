@@ -3,6 +3,7 @@ import { Calculator, DollarSign, HelpCircle, Info, MinusCircle, Clock, Wallet, G
 import { CurrencyInput } from './components/CurrencyInput';
 import { DonutChart } from './components/DonutChart';
 import { calculateTaxes, calculateAguinaldo, calculatePrimaVacacional, getPeriodFactor, getDaysInPeriod } from './services/calculatorService';
+import { MIN_WAGE_2026_GENERAL, MIN_WAGE_2026_BORDER } from './constants';
 import { CalculationResult, Periodicity, AguinaldoResult, PrimaVacacionalResult, Deduction, ComparisonData } from './types';
 import { EducationalContent } from './components/EducationalContent';
 import { FaqSection } from './components/FaqSection';
@@ -478,6 +479,14 @@ const App: React.FC = () => {
                     }}
                     placeholder="Ej. 15000"
                   />
+                </div>
+                <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-600 flex items-start gap-2">
+                  <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Salario mínimo 2026 (CONASAMI):</strong> Resto del país{' '}
+                    <strong>${MIN_WAGE_2026_GENERAL.toFixed(2)}/día</strong> · Zona Libre de la Frontera Norte{' '}
+                    <strong>${MIN_WAGE_2026_BORDER.toFixed(2)}/día</strong>.
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col space-y-1">

@@ -28,4 +28,8 @@ export const ESTIMATED_IMSS_RATE = 0.027;
 // Official rules: Applies to monthly taxable income under $11,492.66. Amount is 15.02% of UMA_2026_MONTHLY.
 export const SUBSIDIO_2026_LIMIT = 11492.66;
 export const SUBSIDIO_2026_MONTHLY = 535.65;
+
+// Salario Mínimo Oficial CONASAMI 2026 (diario en MXN)
+export const MIN_WAGE_2026_GENERAL = 315.04;
+export const MIN_WAGE_2026_BORDER = 440.87;
  
