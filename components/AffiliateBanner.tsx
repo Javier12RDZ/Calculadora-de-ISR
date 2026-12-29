@@ -7,6 +7,7 @@ export interface AffiliateProduct {
   title: string;
   description: string;
   badge?: string;
+  image?: string;
 }
 
 /**
@@ -20,6 +21,7 @@ export const MELI_AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     title: 'Monitor de Presión Arterial Digital (Baumanómetro Kit)',
     description: 'Automático y fácil de usar para llevar el control de tu salud en casa.',
     badge: 'Salud',
+    image: '/products/monitor-presion.webp',
   },
   {
     id: 'prod-2',
@@ -27,6 +29,7 @@ export const MELI_AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     title: 'Tarjeta PlayStation Store $300 MXN (Digital)',
     description: 'Entrega digital inmediata para juegos, suscripciones y complementos en PS Store.',
     badge: 'Gaming',
+    image: '/products/psn-300.webp',
   },
   {
     id: 'prod-3',
@@ -34,6 +37,7 @@ export const MELI_AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     title: 'Tarjeta PlayStation Store $500 MXN (Digital)',
     description: 'Código digital al instante para recargar tu cartera de PlayStation Store.',
     badge: 'Gaming',
+    image: '/products/psn-500.webp',
   },
   {
     id: 'prod-4',
@@ -41,6 +45,7 @@ export const MELI_AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     title: 'Mesa Plegable Portátil 1.80m Tipo Portafolio SelectShop',
     description: 'Rectangular, resistente y fácil de guardar. Ideal para fiestas, jardín o interior.',
     badge: 'Hogar',
+    image: '/products/mesa-plegable.webp',
   },
   {
     id: 'prod-5',
@@ -48,6 +53,7 @@ export const MELI_AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     title: 'Bocina Bluetooth JBL Go 5 Resistente al Agua IP68',
     description: 'Portátil y recargable con hasta 10 horas de batería. Llévala a cualquier lugar.',
     badge: 'Audio',
+    image: '/products/jbl-go5.webp',
   },
   {
     id: 'prod-6',
@@ -62,6 +68,7 @@ export const MELI_AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     title: 'Carpa Toldo Plegable 2x2m Impermeable Styrka Azul',
     description: 'Estructura reforzada y lona impermeable para reuniones, patio o negocio.',
     badge: 'Exterior',
+    image: '/products/carpa-toldo.webp',
   },
 ];
 
@@ -106,9 +113,18 @@ export const AffiliateBanner: React.FC<AffiliateBannerProps> = ({
       >
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 sm:p-5 bg-gradient-to-r from-amber-50/80 via-white to-yellow-50/50">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="p-2.5 rounded-xl bg-amber-300/90 text-slate-900 shrink-0 shadow-sm">
-              <ShoppingBag className="w-5 h-5" />
-            </div>
+            {product.image ? (
+              <img
+                src={product.image}
+                alt={product.title}
+                className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl bg-white border border-slate-200 p-1 shrink-0 shadow-sm"
+                loading="lazy"
+              />
+            ) : (
+              <div className="p-2.5 rounded-xl bg-amber-300/90 text-slate-900 shrink-0 shadow-sm">
+                <ShoppingBag className="w-5 h-5" />
+              </div>
+            )}
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-0.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
@@ -184,9 +200,18 @@ export const AffiliateBanner: React.FC<AffiliateBannerProps> = ({
       onMouseLeave={() => setPaused(false)}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className="p-2 rounded-lg bg-amber-300/90 text-slate-900 shrink-0">
-          <ShoppingBag className="w-4 h-4" />
-        </div>
+        {product.image ? (
+          <img
+            src={product.image}
+            alt={product.title}
+            className="w-11 h-11 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shrink-0"
+            loading="lazy"
+          />
+        ) : (
+          <div className="p-2 rounded-lg bg-amber-300/90 text-slate-900 shrink-0">
+            <ShoppingBag className="w-4 h-4" />
+          </div>
+        )}
         <div className="min-w-0">
           <p className="text-[10px] text-slate-400 leading-none mb-1">
             Enlace de afiliado · Mercado Libre ({index + 1}/{total})
