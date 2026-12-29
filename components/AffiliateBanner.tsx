@@ -61,6 +61,7 @@ export const MELI_AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     title: 'Cargador Rápido 45W USB-C (Cable 2m) para Samsung',
     description: 'Carga rápida PD 45W compatible con Galaxy S24/S25/S26 Ultra y serie A.',
     badge: 'Celulares',
+    image: '/products/cargador-45w.webp',
   },
   {
     id: 'prod-7',
