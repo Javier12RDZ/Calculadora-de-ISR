@@ -11,7 +11,7 @@ import { Footer } from './components/Footer';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { TermsOfUse } from './components/TermsOfUse';
 import { ContactInfo } from './components/ContactInfo';
-import { AdsterraBanner, AdsterraNativeBanner } from './components/AdsterraAd';
+import { AffiliateBanner } from './components/AffiliateBanner';
 import { USCalculator } from './components/USCalculator';
 import { USEducationalContent } from './components/USEducationalContent';
 import { QRShareModal } from './components/QRShareModal';
@@ -1014,20 +1014,9 @@ const App: React.FC = () => {
               </div>
             )}
             
-            {/* Ad Unit */}
+            {/* Affiliate Banner (rotating Mercado Libre) */}
             <div className="my-8">
-              <AdsterraBanner
-                adKey="2a27ed484f7971063ef0733255226657"
-                width={728}
-                height={90}
-                className="hidden md:flex"
-              />
-              <AdsterraBanner
-                adKey="f7cef9e5397794027f949ff453b3ec31"
-                width={300}
-                height={250}
-                className="flex md:hidden"
-              />
+              <AffiliateBanner variant="banner" offset={0} />
             </div>
 
             {/* Stats */}
@@ -1065,7 +1054,7 @@ const App: React.FC = () => {
         </div>
         )}
         
-        <AdsterraNativeBanner />
+        {country === 'MX' && <AffiliateBanner variant="native" offset={3} />}
 
         {/* Educational Content and FAQ */}
         {country === 'MX' ? (
