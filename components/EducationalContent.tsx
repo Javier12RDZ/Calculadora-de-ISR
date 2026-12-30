@@ -83,7 +83,7 @@ export const EducationalContent: React.FC = () => {
             El <strong>Subsidio para el Empleo</strong> es un beneficio fiscal diseñado para apoyar a los trabajadores con menores ingresos. Si tu salario es bajo, se aplica un crédito fiscal que reduce el ISR que te corresponde pagar.
           </p>
           <p className="mt-2">
-            En 2027, este subsidio se calcula como el 15.02% del valor de la UMA mensual vigente ($535.65 MXN mensuales mientras INEGI publica la UMA 2027 en enero) y se aplica automáticamente a quienes ganan un salario gravable que no exceda de $11,492.66 MXN mensuales. Cabe destacar que con las reformas vigentes, si el subsidio supera al ISR calculado, este remanente ya no se entrega en efectivo al trabajador, sino que simplemente reduce su impuesto de retención a cero.
+            En 2027, este subsidio se calcula como el 15.02% del valor de la UMA mensual vigente ($535.65 MXN mensuales hasta $11,492.66 de ingreso gravable mensual; se actualizará en febrero en cuanto el INEGI publique la UMA 2027 en enero). Si el subsidio supera al ISR calculado, el remanente ya no se entrega en efectivo, sino que reduce el impuesto retenido a cero. Además, quienes perciben hasta el <strong>salario mínimo 2027</strong> ($348.12/día general o $462.91/día Zona Libre de la Frontera Norte) quedan <strong>exentos de retención de ISR y cuota obrera del IMSS</strong> conforme al Art. 96 de la LISR y Art. 36 de la LSS.
           </p>
         </div>
       </div>

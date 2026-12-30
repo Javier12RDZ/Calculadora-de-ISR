@@ -31,6 +31,7 @@ export interface TaxInputs {
   aguinaldoDays: number;
   vacationDays: number;
   vacationPremiumPercent: number;
+  minWageZone?: 'general' | 'border';
 }
 
 export interface CalculationResult {
@@ -56,6 +57,9 @@ export interface CalculationResult {
 
 
   imss: number;
+  sbcDaily?: number;
+  integrationFactor?: number;
+  isMinWageExempt?: boolean;
   savingsFund: number;
   employerSavingsFund: number; // Aportacion patronal
   savingsBox: number;

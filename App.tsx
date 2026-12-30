@@ -112,6 +112,7 @@ const App: React.FC = () => {
   const [primaVacacionalResult, setPrimaVacacionalResult] = useState<PrimaVacacionalResult | null>(null);
 
   const [imssOverride, setImssOverride] = useState<number | undefined>(savedMx?.imssOverride ?? undefined);
+  const [minWageZone, setMinWageZone] = useState<'general' | 'border'>(savedMx?.minWageZone === 'border' ? 'border' : 'general');
   const [savingsFundPercent, setSavingsFundPercent] = useState<number>(savedMx?.savingsFundPercent ?? 0);
   const [employerSavingsFundMatch, setEmployerSavingsFundMatch] = useState<boolean>(savedMx?.employerSavingsFundMatch ?? false);
   const [savingsBoxAmount, setSavingsBoxAmount] = useState<number>(savedMx?.savingsBoxAmount ?? 0);
@@ -141,6 +142,7 @@ const App: React.FC = () => {
           vacationDays,
           vacationPremiumPercent,
           imssOverride,
+          minWageZone,
           savingsFundPercent,
           employerSavingsFundMatch,
           savingsBoxAmount,
@@ -160,6 +162,7 @@ const App: React.FC = () => {
     vacationDays,
     vacationPremiumPercent,
     imssOverride,
+    minWageZone,
     savingsFundPercent,
     employerSavingsFundMatch,
     savingsBoxAmount,
@@ -222,8 +225,9 @@ const App: React.FC = () => {
       aguinaldoDays,
       vacationDays,
       vacationPremiumPercent,
+      minWageZone,
     });
-  }, [grossSalary, periodicity, imssOverride, savingsFundPercent, employerSavingsFundMatch, savingsBoxAmount, otherDeductionsList, overtimeHours, holidaysWorked, sundaysWorked, aguinaldoDays, vacationDays, vacationPremiumPercent]);
+  }, [grossSalary, periodicity, imssOverride, savingsFundPercent, employerSavingsFundMatch, savingsBoxAmount, otherDeductionsList, overtimeHours, holidaysWorked, sundaysWorked, aguinaldoDays, vacationDays, vacationPremiumPercent, minWageZone]);
 
   // Calculate Annual Disposable Income (Sueldo Neto + Aguinaldo + Prima Vacacional + Savings Employee + Savings Employer)
   const annualDisposable = useMemo(() => {
@@ -497,13 +501,36 @@ const App: React.FC = () => {
                     placeholder="Ej. 15000"
                   />
                 </div>
-                <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-600 flex items-start gap-2">
-                  <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Salario mínimo 2027 (CONASAMI):</strong> Resto del país{' '}
-                    <strong>${MIN_WAGE_2027_GENERAL.toFixed(2)}/día</strong> · Zona Libre de la Frontera Norte{' '}
-                    <strong>${MIN_WAGE_2027_BORDER.toFixed(2)}/día</strong>.
-                  </span>
+                <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-600 space-y-1.5">
+                  <div className="flex items-start gap-2">
+                    <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Salario mínimo 2027 (CONASAMI):</strong> Resto del país{' '}
+                      <strong>${MIN_WAGE_2027_GENERAL.toFixed(2)}/día</strong> · Zona Libre de la Frontera Norte{' '}
+                      <strong>${MIN_WAGE_2027_BORDER.toFixed(2)}/día</strong>. Exento de ISR e IMSS obrero por ley (Art. 96 LISR / Art. 36 LSS).
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 pl-6">
+                    <span className="text-[11px] text-slate-500">Zona:</span>
+                    <button
+                      type="button"
+                      onClick={() => setMinWageZone('general')}
+                      className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
+                        minWageZone === 'general' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      General
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMinWageZone('border')}
+                      className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
+                        minWageZone === 'border' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      Frontera Norte
+                    </button>
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col space-y-1">
@@ -768,6 +795,11 @@ const App: React.FC = () => {
                         <span className="flex items-center gap-2 text-slate-600">
                           <span className="w-2 h-2 rounded-full bg-red-500"></span>
                           ISR Retenido
+                          {result.isMinWageExempt && (
+                            <span className="text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded">
+                              Exento SM
+                            </span>
+                          )}
                         </span>
                         <span className="font-medium text-slate-900">-{formatCurrency(result.isrRegular)}</span>
                       </li>
@@ -781,9 +813,20 @@ const App: React.FC = () => {
                         <span className="flex items-center gap-2 text-slate-600">
                           <span className="w-2 h-2 rounded-full bg-orange-500"></span>
                           IMSS Obrero
+                          {result.isMinWageExempt && (
+                            <span className="text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded">
+                              Exento SM
+                            </span>
+                          )}
                         </span>
                         <span className="font-medium text-slate-900">-{formatCurrency(result.imss)}</span>
                       </li>
+                      {!result.isMinWageExempt && (result.sbcDaily ?? 0) > 0 && imssOverride === undefined && (
+                        <li className="flex justify-between items-center text-[11px] pl-4 text-slate-400 -mt-1">
+                          <span>SBC diario (FI: {result.integrationFactor?.toFixed(4)})</span>
+                          <span>{formatCurrency(result.sbcDaily ?? 0)}/día</span>
+                        </li>
+                      )}
                        {(result.savingsFund > 0 || result.savingsBox > 0) && (
                          <li className="flex justify-between items-center text-sm">
                            <span className="flex items-center gap-2 text-slate-600">

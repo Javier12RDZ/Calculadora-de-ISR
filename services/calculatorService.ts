@@ -1,4 +1,11 @@
-import { ISR_TABLE_2026_MONTHLY, ESTIMATED_IMSS_RATE, UMA_2026_DAILY, SUBSIDIO_2026_LIMIT, SUBSIDIO_2026_MONTHLY } from '../constants';
+import {
+  ISR_TABLE_2026_MONTHLY,
+  UMA_2026_DAILY,
+  SUBSIDIO_2026_LIMIT,
+  SUBSIDIO_2026_MONTHLY,
+  MIN_WAGE_2027_GENERAL,
+  MIN_WAGE_2027_BORDER,
+} from '../constants';
 import { CalculationResult, IsrBracket, Periodicity, TaxInputs, AguinaldoResult, PrimaVacacionalResult } from '../types';
 
 export const getPeriodFactor = (period: Periodicity): number => {
@@ -51,6 +58,10 @@ export const calculateTaxes = (inputs: TaxInputs): CalculationResult => {
     overtimeHours,
     holidaysWorked,
     sundaysWorked,
+    aguinaldoDays = 15,
+    vacationDays = 12,
+    vacationPremiumPercent = 25,
+    minWageZone = 'general',
   } = inputs;
 
   const daysInPeriod = getDaysInPeriod(periodicity);
@@ -83,23 +94,50 @@ export const calculateTaxes = (inputs: TaxInputs): CalculationResult => {
   const exemptSundayPremium = Math.min(sundayPremium, sundaysWorked * UMA_2026_DAILY);
   const taxableSundayPremium = sundayPremium - exemptSundayPremium;
 
-  // --- 4. Tax Calculation & Subsidio ---
+  // --- 4. Minimum Wage Legal Exemption (Art. 96 LISR & Art. 36 LSS) ---
+  const minWageDaily = minWageZone === 'border' ? MIN_WAGE_2027_BORDER : MIN_WAGE_2027_GENERAL;
+  const isMinWageExempt = dailySalary > 0 && dailySalary <= minWageDaily + 0.01;
+
+  // --- 5. Tax Calculation & Subsidio ---
   const taxableIncomeRegular = grossSalary + taxableOvertime + holidayPay + taxableSundayPremium;
-  const rawIsrRegular = calculateIsrForAmount(taxableIncomeRegular, periodicity);
+  const rawIsrRegular = isMinWageExempt ? 0 : calculateIsrForAmount(taxableIncomeRegular, periodicity);
   
   // Calculate Subsidio al Empleo (proportional to periodicity based on monthly limit)
   const factor = getPeriodFactor(periodicity);
   const monthlyTaxableIncome = taxableIncomeRegular * factor;
-  const monthlySubsidio = monthlyTaxableIncome <= SUBSIDIO_2026_LIMIT ? SUBSIDIO_2026_MONTHLY : 0;
+  const monthlySubsidio = !isMinWageExempt && monthlyTaxableIncome <= SUBSIDIO_2026_LIMIT ? SUBSIDIO_2026_MONTHLY : 0;
   const periodSubsidio = monthlySubsidio / factor;
   
   // Apply subsidio to ISR (it can only reduce ISR to zero, no cash refund)
-  const finalIsrRegular = Math.max(0, rawIsrRegular - periodSubsidio);
+  const finalIsrRegular = isMinWageExempt ? 0 : Math.max(0, rawIsrRegular - periodSubsidio);
 
-  // --- 5. Deductions (Regular) ---
+  // --- 6. IMSS Worker Contribution (Cuota Obrera) via SBC (Ley del Seguro Social) ---
+  const integrationFactor = 1 + (aguinaldoDays / 365) + ((vacationDays * (vacationPremiumPercent / 100)) / 365);
+  const maxSbcDaily = 25 * UMA_2026_DAILY;
+  const sbcDaily = dailySalary > 0
+    ? Math.min(Math.max(dailySalary * integrationFactor, minWageDaily), maxSbcDaily)
+    : 0;
+
+  let calculatedImss = 0;
+  if (sbcDaily > 0 && !isMinWageExempt) {
+    // Excedente de 3 UMAs (Enfermedad y Maternidad - obrero 0.40%)
+    const excessThreeUmas = Math.max(0, sbcDaily - 3 * UMA_2026_DAILY) * 0.004;
+    // Prestaciones en dinero (0.25%)
+    const cashBenefits = sbcDaily * 0.0025;
+    // Gastos médicos pensionados (0.375%)
+    const medicalPensioners = sbcDaily * 0.00375;
+    // Invalidez y vida (0.625%)
+    const disabilityLife = sbcDaily * 0.00625;
+    // Cesantía en edad avanzada y vejez (1.125%)
+    const retirement = sbcDaily * 0.01125;
+
+    const dailyImss = excessThreeUmas + cashBenefits + medicalPensioners + disabilityLife + retirement;
+    calculatedImss = dailyImss * daysInPeriod;
+  }
+
   const periodImss = imssOverride !== undefined && imssOverride !== null && !isNaN(imssOverride)
-    ? imssOverride 
-    : grossSalary * ESTIMATED_IMSS_RATE;
+    ? imssOverride
+    : calculatedImss;
 
   const otherDeductionsTotal = otherDeductionsList.reduce((sum, d) => sum + d.amount, 0);
 
@@ -107,7 +145,7 @@ export const calculateTaxes = (inputs: TaxInputs): CalculationResult => {
   const employerSavingsFund = employerSavingsFundMatch ? periodSavingsFund : 0;
   const totalDeductionsRegular = finalIsrRegular + periodImss + periodSavingsFund + savingsBoxAmount + otherDeductionsTotal;
 
-  // --- 6. Net Results ---
+  // --- 7. Net Results ---
   const totalIncome = grossSalary + totalOvertimePay + holidayPay + sundayPremium;
   const netRegular = totalIncome - totalDeductionsRegular;
 
@@ -128,6 +166,9 @@ export const calculateTaxes = (inputs: TaxInputs): CalculationResult => {
     subsidioRegular: periodSubsidio,
     
     imss: Math.max(0, periodImss),
+    sbcDaily,
+    integrationFactor,
+    isMinWageExempt,
     savingsFund: periodSavingsFund,
     employerSavingsFund: employerSavingsFund,
     savingsBox: savingsBoxAmount,
